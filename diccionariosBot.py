@@ -1,0 +1,59 @@
+# Diccionarios y funciones para el bot
+
+respuestasMagicas = [
+                    "Sí, definitivamente.",
+                    "No cuentes con ello.",
+                    "Es probable.",
+                    "Mejor no te lo digo ahora.",
+                    "Las perspectivas son buenas.",
+                    "No puedo predecirlo ahora.",
+                    "Sí, pero no te emociones demasiado.",
+                    "No lo creo.",
+                    "Es posible, pero poco probable.",
+                    "¡Claro que sí!",
+                    "No estoy seguro, intenta de nuevo más tarde.",
+                    "Las señales apuntan a que sí.",
+                    "No lo veo en mi cristal mágico.",
+                    "Puedes confiar en ello.",
+                    "No te puedo responder en este momento.",
+                    "Concentrate y pregunta de nuevo.",
+                    "No te fíes mucho de eso.",
+                    "Todo apunta a que no.",
+                    "Sí, sin lugar a dudas.",
+                    "No lo dudes."
+                    ]
+
+pensamientoMagico = [
+                        "Déjame reflexionar sobre eso...",
+                        "Voy a considerarlo...",
+                        "Hmm, interesante, déjame pensar...",
+                        "Necesito meditar un momento...",
+                        "Estoy analizando la situación...",
+                        "Esa pregunta merece una pausa para reflexionar...",
+                        "Dame un momento para ponderarlo...",
+                        "Estoy evaluando la mejor respuesta...",
+                        "Hmm, requiere un momento de reflexión...",
+                        "Estoy sopesando las opciones...",
+                        "Requiero un momento para deliberar...",
+                        "Estoy en proceso de contemplación...",
+                        "Hmm, eso me hace reflexionar...",
+                        "Dame un instante para considerarlo...",
+                        "Necesito un momento para formular una respuesta adecuada..."
+                    ]
+
+rangosBajos = (
+    "El torneo de rangos bajos, es un torneo en formato 5v5, donde los participantes pueden tener un rango máximo de Platino 3, y un mínimo de Hierro 1.",
+    "Toda la información para inscribirse, su reglamento, etc. Lo encuentras en el apartado inferior que tiene como nombre 'Rangos Bajos'. En ese mismo tienes",
+    "el reglamento, inscripciones, registro, canal de dudas. Etc. Lee el canal de <#1229558127406350477> para obtener toda la información necesaria[.](https://cdn.discordapp.com/attachments/1238789720297963520/1252859270064635955/image.png?ex=6673bf9e&is=66726e1e&hm=ef984c4fe2f24cf76ff41112d3e9c1e7642bd783056ad834d7599c9a269a43a9&)"
+)
+
+dosVsDosMixto = (
+    "El torneo de 2v2 Mixto, es un torneo en formato 2v2, donde los participantes pueden ser de cualquier rango. Siempre y cuando el duo sea un chico con una chica...",
+    "Toda la información para inscribirse, su reglamento, etc. Lo encuentras en el apartado inferior que tiene como nombre '2v2 Mixto'. En ese mismo tienes",
+    "el reglamento, inscripciones, registro, canal de dudas. Etc. Lee el canal de <#1250888918816133221> para obtener toda la información necesaria[.](https://cdn.discordapp.com/attachments/1238789720297963520/1252859771930017854/image.png?ex=6673c016&is=66726e96&hm=9f24de25a03bd04c347726a559303a6576d253aef1201fa2fcf55a4912e6afab&)"
+)
+
+# Luego, puedes unir las cadenas de texto con el método join
+rangosBajos = ' '.join(rangosBajos)
+dosVsDosMixto = ' '.join(dosVsDosMixto)
+
