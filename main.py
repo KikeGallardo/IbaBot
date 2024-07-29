@@ -873,6 +873,35 @@ async def limpiar_rol(Interaction: Interaction, rol: discord.Role):
     
     await asyncio.sleep(5)
     await Interaction.followup.send(f"Rol {rol.name} eliminado de todos los miembros correctamente.", ephemeral=True)
+    
+@bot.tree.command(
+    name="clonar_categoria",
+    description="Comando para clonar una categoría completa",
+)
+async def clonar_categoria(Interaction: Interaction, idc: str = None):
+    if not tiene_rol_permiso(Interaction.user.id):
+        await Interaction.response.send_message("Acceso denegado.")
+        return
+    
+    await Interaction.response.defer(thinking=True, ephemeral=True)
+    try:
+        category = discord.utils.get(Interaction.guild.categories, id=idc)
+        if category is None:
+            await Interaction.followup.send(f'La categoría no existe.')
+            return
+        
+        new_category = await Interaction.guild.create_category(name=category.name + "Nueva")
+        for channel in category.channels:
+            if isinstance(channel, discord.TextChannel):
+                await new_category.create_text_channel(name=channel.name)
+            elif isinstance(channel, discord.VoiceChannel):
+                await new_category.create_voice_channel(name=channel.name)
+        
+        await asyncio.sleep(5)
+        await Interaction.followup.send(f'Categoría {new_category.name} creada correctamente.')
+    except:
+        await Interaction.followup.send("Error al clonar la categoría.")
+    
 
 @bot.command()
 async def tag(ctx, id: str):
@@ -1176,8 +1205,7 @@ async def on_message(message: discord.Message):
             hilo = await sugerenciaEnviada.create_thread(name=f"Sugerencia de {message.author.name}", auto_archive_duration=1440)
             await message.delete()
         except Exception as e:
-            await message.channel.send(f"Tuve un problema al enviar la sugerencia... Error: {e}")
-        
+            await message.channel.send(f"Tuve un problema al enviar la sugerencia... Error: {e}") 
 
 # Iniciar la tarea en segundo plano cuando el bot esté listo
 @bot.event
