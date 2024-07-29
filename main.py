@@ -885,7 +885,7 @@ async def clonar_categoria(Interaction: Interaction, idc: str = None):
     
     await Interaction.response.defer(thinking=True, ephemeral=True)
     try:
-        category = discord.utils.get(Interaction.guild.categories, id=idc)
+        category = discord.utils.get(Interaction.guild.categories, id=int(idc))
         if category is None:
             await Interaction.followup.send(f'La categoría no existe.')
             return
@@ -945,6 +945,8 @@ async def info(ctx, *, torneo):
         await ctx.send(rangosBajos)
     elif torneo.lower() == "2v2mixto":
         await ctx.send(dosVsDosMixto)
+    elif torneo.lower() == "2v2bajos":
+        await ctx.send(rangosbajos2v2)
 
 @bot.event
 async def on_raw_reaction_add(payload):

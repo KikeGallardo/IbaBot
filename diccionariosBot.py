@@ -53,6 +53,12 @@ dosVsDosMixto = (
     "el reglamento, inscripciones, registro, canal de dudas. Etc. Lee el canal de <#1250888918816133221> para obtener toda la información necesaria[.](https://cdn.discordapp.com/attachments/1238789720297963520/1252859771930017854/image.png?ex=6673c016&is=66726e96&hm=9f24de25a03bd04c347726a559303a6576d253aef1201fa2fcf55a4912e6afab&)"
 )
 
+rangosbajos2v2 = (
+    "El torneo de 2v2 Rangos Bajos, es un torneo en formato 2v2, donde los participantes pueden tener un rango máximo de Oro 3, y un mínimo de Hierro 1.",
+    "Toda la información para inscribirse, su reglamento, etc. Lo encuentras en el apartado inferior que tiene como nombre '2v2 Rangos Bajos'. En ese mismo tienes",
+    "el reglamento, inscripciones, registro, canal de dudas. Etc. Lee el canal de <#1267536000008323164> para obtener toda la información necesaria[.](https://cdn.discordapp.com/attachments/1123777566659063858/1267609776901328988/image.png?ex=66a96919&is=66a81799&hm=ce00635e7cbd0785f903608cfeb98bb3072d7fa95bf152870261973c5f6a8d2a&)"
+)
+
 # Luego, puedes unir las cadenas de texto con el método join
 rangosBajos = ' '.join(rangosBajos)
 dosVsDosMixto = ' '.join(dosVsDosMixto)
