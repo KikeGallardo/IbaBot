@@ -32,6 +32,7 @@ bot = commands.Bot(command_prefix='-', intents=intents)
 message_ids_esperados = []
 canalesPermitidos = []
 
+
 async def cargarDatos():
     global message_ids_esperados # Lista de IDs de mensajes esperados
     try:
@@ -52,15 +53,15 @@ async def refrescarDatos(nuevosDatos):
         print(f"Error al refrescar los datos guardados: {e}")
 
 # Función para verificar el rol permitido
-def tiene_rol_permiso(id):
-    usuarios_permitidos = [831964731182678056, 698790817925431418, 704115097047662653]
-    if id in usuarios_permitidos:
+def tiene_rol_permiso(interaccion):
+    usuarios_permitidos = [831964731182678056, 698790817925431418]
+    if interaccion in usuarios_permitidos:
         return True
     return False
-
+    
 @bot.command()
 async def sync(ctx):
-    print("sync command")
+    print("Sincronizando...")
     if ctx.author.id == 831964731182678056:
         await bot.tree.sync()
         await ctx.send('Arbol de comandos actualizado.')
@@ -77,13 +78,13 @@ async def boton_con_reaccion(Interaction: Interaction, mensaje: str, titulo: str
         await Interaction.response.send_message("Acceso denegado.", ephemeral=True)
         return
 
-
     await Interaction.response.defer(thinking=True, ephemeral=True)
 
     try:
         nuevas_ids = []
         color = int(color, 16)
         
+        descripcion_con_saltos = mensaje.replace("\\n", "\n")
         if titulo:
             embed = discord.Embed(title=titulo, description=mensaje, color=color)
         else:
@@ -104,59 +105,45 @@ async def boton_con_reaccion(Interaction: Interaction, mensaje: str, titulo: str
     name="asignar_rol_reacciones",
     description="Asigna un rol a los usuarios que reaccionaron a un mensaje",
 )
-async def asignar_rol_reacciones(Interaction: Interaction, mensaje_id: str, rol_id: str):
+async def asignar_rol_reacciones(interaccion: Interaction, mensaje_id: str, rol_id: str):
     
-    if not tiene_rol_permiso(Interaction.user.id):
-        await Interaction.response.send_message("Acceso denegado.")
+    if not tiene_rol_permiso(interaccion.user.id):
+        await interaccion.response.send_message("Acceso denegado.")
         return
     
-    await Interaction.response.defer(thinking=True, ephemeral=True)
-    # Obtener el canal donde está el mensaje
-    channel = Interaction.channel
-    rol = Interaction.guild.get_role(int(rol_id))
-    lista = []
-    listaAsignados = []
-
-    try:
-        # Obtener el mensaje
-        message = await channel.fetch_message(mensaje_id)
-    except discord.NotFound:
-        await asyncio.sleep(5)
-        await Interaction.followup.send("El mensaje no fue encontrado.")
+    await interaccion.response.defer(thinking=True, ephemeral=True)
+    channel = interaccion.channel
+    message = await channel.fetch_message(mensaje_id)
+    rol = discord.utils.get(interaccion.guild.roles, id=int(rol_id))
+    
+    if message is None:
+        await interaccion.followup.send(content="Mensaje no encontrado.")
         return
-
+    
+    if rol is None:
+        await interaccion.followup.send(content="Rol no encontrado.")
+        return
+    
     try:
-        # Iterar sobre las reacciones del mensaje
         for reaction in message.reactions:
-            try:
-                # Obtener los usuarios que reaccionaron
-                async for user in reaction.users():
-                    # Asignar el rol a cada usuario que reaccionó
-                    print(user, rol_id, user.name, user.id, rol_id)
-                    
-                    if rol in user.roles:
-                        lista.append(user.name)
-                    else:
-                        await user.add_roles()
-                        listaAsignados.append(user.name)
-            except:
-                pass
-        await asyncio.sleep(5)
-        await Interaction.followup.send(f"Rol asignado a {len(listaAsignados)}.")
-        print(f"Usuarios a los que no se les asignó el rol: {', '.join(lista)}")
-        print(f"Usuarios a los que se les asignó el rol: {', '.join(listaAsignados)}")
+            async for user in reaction.users():
+                # Convertir User a Member
+                member = interaccion.guild.get_member(user.id)
+                if member is not None:
+                    await member.add_roles(rol)
+        await interaccion.followup.send(content="Roles asignados correctamente.")
     except Exception as e:
-        await Interaction.followup.send(f"Error al asignar el rol: {e}")
+        await interaccion.followup.send(content=f"Error al asignar roles: {e}")
 
 @bot.tree.command(
     name="link",
     description="Envía un link",
 )
-async def enviar_link(Interaction: Interaction, link: str):
+async def enviar_link(interaccion: Interaction, link: str):
     try:
-        await Interaction.response.send_message(link)
-    except:
-        await Interaction.response.send_message("Error al enviar el link.")
+        await interaccion.response.send_message(link)
+    except Exception as e:
+        await interaccion.followup.send(content=f"Error al enviar el link: {e}")
     
 @bot.tree.command(
     name="msg",
@@ -398,35 +385,29 @@ async def borrar_roles(Interaction: Interaction, nombres: str, start: int = None
     name="am",
     description="añadir miembro a un canal con su ID",
 )
-async def anadir_miembro(Interaction: Interaction, member: discord.Member, otromiembro: discord.Member = None):
+async def anadir_miembro(Interaction, member: discord.Member, otromiembro: discord.Member = None):
     
-    if not tiene_rol_permiso(Interaction.user.id):
+    if not tiene_rol_permiso(Interaction):
         await Interaction.response.send_message("Acceso denegado.")
         return
     
-    await Interaction.response.send_message("Procesando...", ephemeral=True)
-    Interaction.response.defer(thinking=True, ephemeral=True)
-    
+    channel = Interaction.channel
+    if channel is None:
+        await Interaction.response.send_message('Canal no encontrado.')
+        return
 
-    try:        
-        channel = Interaction.channel
-        if channel is None:
-            await Interaction.followup.send('Canal no encontrado.')
-            return
-        
-        if otromiembro is not None:
-            await channel.set_permissions(member, read_messages=True)
-            await channel.set_permissions(otromiembro, read_messages=True)
-            await asyncio.sleep(5)
-            await Interaction.followup.send(f'{member.mention} y {otromiembro.mention} añadidos al canal correctamente.')
-            return
-        else:
-            await channel.set_permissions(member, read_messages=True)
-            await asyncio.sleep(5)
-            await Interaction.followup.send(f'{member.mention} añadido al canal correctamente.')
-    except Exception as e:
-        await asyncio.sleep(5)
-        await Interaction.followup.send(f'Error al añadir miembro al canal. Error: {e}')
+    if isinstance(channel, discord.VoiceChannel):
+        await Interaction.response.send_message('Este comando solo funciona en canales de texto.')
+        return
+    
+    if otromiembro is not None:
+        await channel.set_permissions(member, read_messages=True)
+        await channel.set_permissions(otromiembro, read_messages=True)
+        await Interaction.response.send_message(f'{member.mention} y {otromiembro.mention} añadidos al canal correctamente.')
+        return
+    else:
+        await channel.set_permissions(member, read_messages=True)
+        await Interaction.response.send_message(f'{member.mention} añadido al canal correctamente.')
 
 @bot.tree.command(
     name="eliminar_miembro",
@@ -901,7 +882,6 @@ async def clonar_categoria(Interaction: Interaction, idc: str = None):
         await Interaction.followup.send(f'Categoría {new_category.name} creada correctamente.')
     except:
         await Interaction.followup.send("Error al clonar la categoría.")
-    
 
 @bot.command()
 async def tag(ctx, id: str):
@@ -928,6 +908,11 @@ async def md(ctx, member: discord.Member, *, message):
     except:
         print(f"No se pudo enviar el mensaje a {member.mention}.")
         await ctx.send(f"No se pudo enviar el mensaje a {member.mention}.")
+
+@bot.command()
+async def inscripcion(ctx):
+    await asyncio.sleep(5)
+    await ctx.send('La información del torneo está en <#1267536000008323164> y el Link para inscribirse es: https://forms.gle/E2JDQuXDCPy7efD28')
 
 @bot.command()
 async def play(ctx, *, query):
@@ -964,12 +949,10 @@ async def on_raw_reaction_add(payload):
             rolAsignado = rolAsignado.replace("<@&", "")
             rolAsignado = rolAsignado.replace(">", "")
             rolAsignado = int(rolAsignado)
-            print(f"Rol a asignar: {rolAsignado}")
 
             # Obtener el miembro que añadió la reacción
             guild = bot.get_guild(payload.guild_id)
             member = guild.get_member(payload.user_id)
-            print(f"Miembro que añadió la reacción: {member}")
             
             rol = discord.utils.get(member.guild.roles, id=rolAsignado)
 
@@ -1180,14 +1163,16 @@ async def on_message(message: discord.Message):
             return
         pregunta = message.content.replace(f"<@!{bot.user.id}>", "")
         model = genai.GenerativeModel('models/gemini-pro')
-        print(pregunta)
         
         prompt = f"Eres un bot asistente de la administración de una comunidad llamada 'Ibarrolos', tu creador es Kike Gallardo, tu comportamiento debe ser algo indiferente y seco. Además de que al recibir preguntas con un ambiente hostil o de caracter sarcástico, responderás en ese mismo tono. responde a la pregunta: {pregunta}"
         respuesta_texto = model.generate_content(prompt)
-        if "Error al obtener respuesta" in respuesta_texto:
-            await message.channel.send("No puedo responder a esa pregunta por algún motivo...")
-        else:
-            await message.channel.send(f"**{respuesta_texto.text}**")
+        try:
+            if "Error al obtener respuesta" in respuesta_texto:
+                await message.channel.send("No puedo responder a esa pregunta por algún motivo...")
+            else:
+                await message.channel.send(f"**{respuesta_texto.text}**")
+        except:
+            await message.channel.send("No puedo responder ahora mismo. Lo siento.")
     
     if message.channel.id == 1245855533114720308:
         nuevoCanal = discord.utils.get(message.guild.channels, id=1246595583544922182)
@@ -1208,6 +1193,14 @@ async def on_message(message: discord.Message):
             await message.delete()
         except Exception as e:
             await message.channel.send(f"Tuve un problema al enviar la sugerencia... Error: {e}") 
+
+@bot.event
+async def on_member_join(member):
+    canal = discord.utils.get(member.guild.channels, id=1123762752591233024)
+    embed = discord.Embed(title="Bienvenid@!", description=f"Hola! {member.mention} Bienvenido al servidor, contigo somos {len(member.guild.members)} ¡Esperamos que te diviertas en {member.guild.name}! ★", color=discord.Color.green())
+    embed.set_image(url="https://i.pinimg.com/originals/e0/6c/ad/e06cad869e8b19c426c2c3cec414fe2e.gif")
+    print(f"Nuevo miembro: {member.name}")
+    await canal.send(embed=embed)
 
 # Iniciar la tarea en segundo plano cuando el bot esté listo
 @bot.event
