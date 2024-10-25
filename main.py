@@ -1065,65 +1065,6 @@ async def on_message(message: discord.Message):
             print(f"Mensaje recibido: {message.content} de {message.author} con ID: {message.author.id}")
         except UnicodeEncodeError:
             print("Mensaje recibido contiene caracteres no imprimibles.")
-        if "mala" in message.content and "admin" in message.content:
-            destinatarios = [831964731182678056, 704115097047662653]
-            for destinatario in destinatarios:
-                await message.channel.send("<@831964731182678056> <@704115097047662653>")
-                user = await bot.fetch_user(destinatario)
-                embed = discord.Embed(title=f"Mensaje de advertencia. Usuario: {message.author.global_name}", description=f"{message.content}.", color=discord.Color.red(), timestamp=message.created_at)
-                embed.set_footer(text=f"Mensaje enviado por {message.author.name}#{message.author.name} en {message.channel}")
-                await user.send(embed=embed)
-        
-        if message.author.id == 1239022005957951498:
-            nombres_miembros = [member.name for member in message.guild.members]
-            nombres = [member.name for member in message.guild.members]
-            
-            listaCompleta = []
-            for nombre in nombres:
-                listaCompleta.append(nombre.lower())
-            for nombre in nombres_miembros:
-                listaCompleta.append(nombre.lower())
-            
-            message.content = message.content.replace(":", ": ")
-            message.content = message.content.replace("@", "")
-            mensaje_separado = message.content.split()
-            mensaje_separado = [palabra.lower() for palabra in mensaje_separado]
-            
-            canal = discord.utils.get(message.guild.channels, id=1238023303382175795)
-            try:
-                discordU = difflib.get_close_matches("discord", mensaje_separado, n=1)
-                id = difflib.get_close_matches(mensaje_separado[mensaje_separado.index(discordU[0])+1].replace("@", ""), listaCompleta, n=1)
-                usuario = discord.utils.get(message.guild.members, name=id[0])
-            except:
-                discordU = None
-                usuario = None
-
-            if discordU and usuario:
-                try:
-                    if usuario is not None:
-                        user = await bot.fetch_user(usuario.id)
-                        embed = discord.Embed(title="Registro", description=f"{message.content}", color=discord.Color.green())
-                        await canal.send(f"Se intentó buscar al autor del registro.... Coincidencia mas cercana: {usuario.mention}", embed=embed)
-                        try:
-                            dm = await user.create_dm()
-                            await dm.send(embed=embed)
-                        except:
-                            await canal.send(f"Se intentó enviar el registro a {user.mention}.")
-                    else:
-                        embed = discord.Embed(title="Registro", description=f"{message.content}", color=discord.Color.red())                            
-                        await canal.send(f"No se encontró al autor en el discord...", embed=embed)
-                except Exception as e:
-                    await canal.send(f"Ibabot Error Logger: '{e}'")
-                finally:
-                    await message.delete()
-            else:
-                try:
-                    embed = discord.Embed(title="Registro", description=f"{message.content}", color=discord.Color.red())
-                    await canal.send(f"Registro con formato erroneo.", embed=embed)
-                except Exception as e:
-                    await canal.send(f"Ibabot Error Logger: '{e}'")
-                finally:
-                    await message.delete()
 
         if "discord.com/" in message.content or "steamcommunity.com/gift" in message.content or "http://" in message.content or "https://" in message.content or "discord.gg/" in message.content:
             # validar los roles del usuario para evitar que los administradores sean muteados
@@ -1137,18 +1078,13 @@ async def on_message(message: discord.Message):
             embed = discord.Embed(title="Registro", description=f"Se detectó posible scam... \n Mensaje: ||{message.content}|| | Usuario: {autor.mention}", color=discord.Color.red())
             await message.delete()
             if "http://" in message.content or "https://" in message.content and not "discord.gg/" in message.content and not "steamcommunity.com/gift" in message.content:
-                if message.channel.id in canalesPermitidos:
-                    await autor.timeout(discord.utils.utcnow() + datetime.timedelta(seconds=30), reason="ENLACE DETECTADO. Por precaución serás muteado 1 minuto.")
-                    await message.channel.send(f"{message.author.mention} ha sido aislado temporalmente por enviar un enlace | Precaución.")
-                    await message.author.send("Has sido muteado temporalmente por enviar un enlace. En caso de ser un enlace necesario usa **/link**.")
+                await autor.timeout(discord.utils.utcnow() + datetime.timedelta(seconds=10), reason="ENLACE DETECTADO. Por precaución serás muteado 1 minuto.")
+                await message.channel.send(f"{message.author.mention} ha sido aislado temporalmente por enviar un enlace. Si crees que es un error, vuelve a intentarlo con /link.")
             else:
                 await canal.send(f"Advertencia de SCAM o SPAM <@&1217353750528790659>", embed=embed)
                 await autor.timeout(discord.utils.utcnow() + datetime.timedelta(minutes=10), reason="Cuenta probablemente Hackeada.")
                 await message.channel.send(f"{message.author.mention} ha sido aislado temporalmente por posible SCAM.")
-                        
-        if message.channel.id == 1123771810928930826:
-            await message.channel.send(f"{message.author.mention} No supo usar un simple /confesion. Ahora lo funamos. Su confesión era: `{message.content}`. ||Cuidado con usar el /confesión de nekotina porque me los soleo a todos||")
-        
+
     if message.channel.type == discord.ChannelType.private:
         if message.author.bot:
             return
@@ -1156,6 +1092,7 @@ async def on_message(message: discord.Message):
         administrador = bot.get_user(831964731182678056)
         if message.author.id != 831964731182678056:
             await administrador.send(f"Mensaje recibido de {message.author.mention}: {message.content}. Hora: {message.created_at}")
+    
     await bot.process_commands(message)
     
     if bot.user.mentioned_in(message):
