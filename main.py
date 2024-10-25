@@ -1028,7 +1028,8 @@ async def on_voice_state_update(member, before, after):
             except Exception as e:
                 print(f"Error al crear o eliminar el canal: {e}")
             
-@tasks.loop(minutes=5)  # Ejecutar esta tarea cada 10 minutos
+
+"""@tasks.loop(minutes=5)  # Ejecutar esta tarea cada 10 minutos
 async def cleanup_empty_channels():
     guild = bot.get_guild(747562087319863417)  # Reemplaza YOUR_GUILD_ID con el ID de tu servidor
     categorias = []
@@ -1049,7 +1050,8 @@ async def cleanup_empty_channels():
                     try:
                         await channel.delete()
                     except Exception as e:
-                        print(f"Error al eliminar el canal: {e}")
+                        print(f"Error al eliminar el canal: {e}")"""
+
 @bot.event
 async def on_message(message: discord.Message):
     if message.guild is not None and message.guild.id == 747562087319863417:
