@@ -963,15 +963,10 @@ async def on_raw_reaction_add(payload):
                 
 @bot.event
 async def on_voice_state_update(member, before, after):
-    Premier = 1241195652348903424
     Equipos = 1233664781588758550
-    Chicas = 1243086060473290833
     
     CategoriaEquipos = 1233665706566881361
-    CategoriaChicas1 = 1243086267886080101
-    CategoriaChicas2 = 1243086459041218602
-    CategoriaPremier = 1241199946179416154
-    if after.channel is not None and (after.channel.id == Premier or after.channel.id == Equipos or after.channel.id == Chicas):
+    if after.channel is not None and after.channel.id == Equipos:
         guild = member.guild
         
         # Verificar si el bot tiene permisos suficientes
@@ -987,53 +982,21 @@ async def on_voice_state_update(member, before, after):
             member: discord.PermissionOverwrite(connect=True, mute_members=True, manage_channels=True, manage_permissions=True, move_members=True),
         }
         
-        # Verifica si es el canal de chicas para ingresar a los usuarios a las categorías de chicas
-        if after.channel.id == Chicas:
-            try:
-                maincategory = discord.utils.get(guild.categories, id=CategoriaChicas1)
-                if len(maincategory.voice_channels) == 50:
-                    maincategory = discord.utils.get(guild.categories, id=CategoriaChicas2)
-                    if len(maincategory.voice_channels) == 50:
-                            return
-                channel2 = await guild.create_voice_channel(name=f'Canal de {member.name}', category=maincategory, overwrites=overwrites)
-                await member.move_to(channel2)
-                
-                # Esperar un tiempo antes de eliminar el canal
-                await asyncio.sleep(10)  # 300 segundos = 5 minutos
-                if len(channel2.members) == 0:
-                    await channel2.delete()
-            except Exception as e:
-                print(f"Error al crear o eliminar el canal: {e}")
-        
         # Verifica si es el canal de equipos para ingresar a los usuarios a la categoría de equipos
-        elif after.channel.id == Equipos:
+        if after.channel.id == Equipos:
             maincategory = discord.utils.get(guild.categories, id=CategoriaEquipos)
             try:
                 channel2 = await guild.create_voice_channel(name=f'Equipo: {member.name}', category=maincategory, overwrites=overwrites)
                 await member.move_to(channel2)
             except Exception as e:
                 print(f"Error al crear o eliminar el canal: {e}")
-        
-        # Verifica si es el canal de premier para ingresar a los usuarios a la categoría de premier
-        elif after.channel.id == Premier:
-            maincategory = discord.utils.get(guild.categories, id=CategoriaPremier)
-            try:
-                channel2 = await guild.create_voice_channel(name=f'Premier: {member.name}', category=maincategory, overwrites=overwrites)
-                await member.move_to(channel2)
-                
-                # Esperar un tiempo antes de eliminar el canal
-                await asyncio.sleep(10)  # 300 segundos = 5 minutos
-                if len(channel2.members) == 0:
-                    await channel2.delete()
-            except Exception as e:
-                print(f"Error al crear o eliminar el canal: {e}")
             
 
 @tasks.loop(minutes=5)  # Ejecutar esta tarea cada 10 minutos
 async def cleanup_empty_channels():
-    guild = bot.get_guild(747562087319863417)  # Reemplaza YOUR_GUILD_ID con el ID de tu servidor
+    guild = bot.get_guild(747562087319863417)
     categorias = []
-    category = discord.utils.get(guild.categories, id=1243086267886080101)
+    category = discord.utils.get(guild.categories, id=1233665706566881361)
 
     categorias.append(category)
     
