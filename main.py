@@ -883,6 +883,34 @@ async def clonar_categoria(Interaction: Interaction, idc: str = None):
     except:
         await Interaction.followup.send("Error al clonar la categoría.")
 
+@bot.tree.command(
+    name="clonar_categoria",
+    description="Clona una categoria con su ID",
+)
+async def clonar_categoria(Interaction: Interaction, idc: str = None):
+    if not tiene_rol_permiso(Interaction.user.id):
+        await Interaction.response.send_message("Acceso denegado.")
+        return
+    
+    await Interaction.response.defer(thinking=True, ephemeral=True)
+    try:
+        category = discord.utils.get(Interaction.guild.categories, id=int(idc))
+        if category is None:
+            await Interaction.followup.send(f'La categoría no existe.')
+            return
+        
+        new_category = await Interaction.guild.create_category(name=category.name + "Copia")
+        for channel in category.channels:
+            if isinstance(channel, discord.TextChannel):
+                await new_category.create_text_channel(name=channel.name)
+            elif isinstance(channel, discord.VoiceChannel):
+                await new_category.create_voice_channel(name=channel.name)
+        
+        await asyncio.sleep(5)
+        await Interaction.followup.send(f'Categoría {new_category.name} creada correctamente.')
+    except:
+        await Interaction.followup.send("Error al clonar la categoría.")
+
 @bot.command()
 async def tag(ctx, id: str):
     try:
