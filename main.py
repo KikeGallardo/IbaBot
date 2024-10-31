@@ -1029,19 +1029,13 @@ async def on_voice_state_update(member, before, after):
                 print(f"Error al crear o eliminar el canal: {e}")
             
 
-"""@tasks.loop(minutes=5)  # Ejecutar esta tarea cada 10 minutos
+@tasks.loop(minutes=5)  # Ejecutar esta tarea cada 10 minutos
 async def cleanup_empty_channels():
     guild = bot.get_guild(747562087319863417)  # Reemplaza YOUR_GUILD_ID con el ID de tu servidor
     categorias = []
     category = discord.utils.get(guild.categories, id=1243086267886080101)
-    categoria2 = discord.utils.get(guild.categories, id=1243086459041218602)
-    categoria4 = discord.utils.get(guild.categories, id=1233665706566881361)
-    categoria5 = discord.utils.get(guild.categories, id=1241199946179416154)
-    
+
     categorias.append(category)
-    categorias.append(categoria2)
-    categorias.append(categoria4)
-    categorias.append(categoria5)
     
     for categoria in categorias:
         if categoria is not None:
@@ -1050,7 +1044,7 @@ async def cleanup_empty_channels():
                     try:
                         await channel.delete()
                     except Exception as e:
-                        print(f"Error al eliminar el canal: {e}")"""
+                        print(f"Error al eliminar el canal: {e}")
 
 @bot.event
 async def on_message(message: discord.Message):
