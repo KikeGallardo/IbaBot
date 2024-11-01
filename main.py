@@ -91,7 +91,7 @@ async def boton_con_reaccion(Interaction: Interaction, mensaje: str, titulo: str
             embed = discord.Embed(description=mensaje, color=color)
             
         message = await Interaction.channel.send(embed=embed)
-        message_id = message.id
+        message_id = f"\n{message.id}"
         
         await message.add_reaction("✅")
         nuevas_ids.append(message_id)
