@@ -1092,6 +1092,13 @@ async def on_message(message: discord.Message):
             await message.channel.send(f"Tuve un problema al enviar la sugerencia... Error: {e}") 
 
 @bot.event
+async def on_delete(message):
+    id_eliminada = message.id
+    if id_eliminada in message_ids_esperados:
+        message_ids_esperados.remove(id_eliminada)
+        await refrescarDatos(message_ids_esperados)
+
+@bot.event
 async def on_member_join(member):
     canal = discord.utils.get(member.guild.channels, id=1123762752591233024)
     embed = discord.Embed(title="Bienvenid@!", description=f"Hola! {member.mention} Bienvenido al servidor, contigo somos {len(member.guild.members)} ¡Esperamos que te diviertas en {member.guild.name}! ★", color=discord.Color.green())
