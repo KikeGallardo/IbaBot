@@ -56,6 +56,8 @@ async def refrescarDatos(nuevosDatos):
 # Función para verificar el rol permitido
 def tiene_rol_permiso(interaccion):
     usuarios_permitidos = [831964731182678056, 698790817925431418]
+    if isinstance(interaccion, Interaction):
+        interaccion = interaccion.user.id
     if interaccion in usuarios_permitidos:
         return True
     return False
