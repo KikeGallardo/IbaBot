@@ -999,7 +999,7 @@ async def on_voice_state_update(member, before, after):
 async def cleanup_empty_channels():
     guild = bot.get_guild(747562087319863417)
     categorias = []
-    category = discord.utils.get(guild.categories, id=1233665706566881361)
+    category = discord.utils.get(guild.categories, id=1305690921261862942)
 
     categorias.append(category)
     
