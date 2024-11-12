@@ -966,10 +966,10 @@ async def on_raw_reaction_add(payload):
                 
 @bot.event
 async def on_voice_state_update(member, before, after):
-    Equipos = 1233664781588758550
+    temporal = 1233664781588758550
     
-    CategoriaEquipos = 1233665706566881361
-    if after.channel is not None and after.channel.id == Equipos:
+    CategoriaEquipos = 1305690921261862942
+    if after.channel is not None and after.channel.id == temporal:
         guild = member.guild
         
         # Verificar si el bot tiene permisos suficientes
@@ -986,7 +986,7 @@ async def on_voice_state_update(member, before, after):
         }
         
         # Verifica si es el canal de equipos para ingresar a los usuarios a la categoría de equipos
-        if after.channel.id == Equipos:
+        if after.channel.id == temporal:
             maincategory = discord.utils.get(guild.categories, id=CategoriaEquipos)
             try:
                 channel2 = await guild.create_voice_channel(name=f'Equipo: {member.name}', category=maincategory, overwrites=overwrites)
