@@ -1063,7 +1063,7 @@ async def on_message(message: discord.Message):
         pregunta = message.content.replace(f"<@!{bot.user.id}>", "")
         model = genai.GenerativeModel('models/gemini-pro')
         
-        prompt = f"Eres un bot asistente de la administración de una comunidad llamada 'Ibarrolos', tu creador es Kike Gallardo, tu comportamiento debe ser algo formal. responde a lo siguiente (Si la consulta no tiene nada que ver con la comunidad, responde como responderías convencionalmente. Como Gemini pero tomando en cuenta la instrucción completa): {pregunta}"
+        prompt = f"Eres un bot asistente de la administración de una comunidad llamada 'Ibarrolos', tu creador es Kike Gallardo, tu comportamiento debe ser algo formal pero muy breve. responde a lo siguiente, claro que la respuesta debe darla Gemini bajo la mascara de asistente de la comunidad: {pregunta}"
         respuesta_texto = model.generate_content(prompt)
         try:
             if "Error al obtener respuesta" in respuesta_texto:
