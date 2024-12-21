@@ -1069,11 +1069,11 @@ async def on_message(message: discord.Message):
         respuesta_texto = model.generate_content(f"Responde brevemente lo que se te pida. {prompt}")
         try:
             if "Error al obtener respuesta" in respuesta_texto:
-                await message.channel.send("No puedo responder a esa pregunta por algún motivo...")
+                await message.channel.send("No puedo responder ahora mismo. Lo siento... Error: " + respuesta_texto)
             else:
-                await message.channel.send(f"**{respuesta_texto.text}**")
-        except:
-            await message.channel.send("No puedo responder ahora mismo. Lo siento.")
+                await message.respond(f"**{respuesta_texto.text}**")
+        except Exception as e:
+            await message.channel.send(f"No puedo responder ahora mismo. Lo siento. Motivo: {e}")
     
     if message.channel.id == 1245855533114720308:
         nuevoCanal = discord.utils.get(message.guild.channels, id=1246595583544922182)
