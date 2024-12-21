@@ -1064,14 +1064,15 @@ async def on_message(message: discord.Message):
             return
         pregunta = message.content.replace(f"<@!{bot.user.id}>", "")
         model = genai.GenerativeModel('models/gemini-pro')
+        usuario = message.author
         
         prompt = pregunta
         respuesta_texto = model.generate_content(f"Responde brevemente lo que se te pida. {prompt}")
         try:
             if "Error al obtener respuesta" in respuesta_texto:
-                await message.channel.send("No puedo responder ahora mismo. Lo siento... Error: " + respuesta_texto)
+                await message.channel.send("```Respuesta:```\n-# No puedo responder ahora mismo. Lo siento... Error: " + respuesta_texto)
             else:
-                await message.respond(f"**{respuesta_texto.text}**")
+                await message.channel.send(f"```Respuesta:```\n-# {respuesta_texto.text}\n\n-# Usuario: {usuario.mention}")
         except Exception as e:
             await message.channel.send(f"No puedo responder ahora mismo. Lo siento. Motivo: {e}")
     
