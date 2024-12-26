@@ -1,0 +1,804 @@
+import discord
+from discord.ext import commands, tasks
+from discord import app_commands, Interaction
+from discord import PermissionOverwrite
+import google.generativeai as genai
+import os
+import asyncio
+import io
+import random
+import diccionariosBot
+import datetime
+
+class BotIba(commands.Cog):
+    def __init__(self, bot, token, gemini_token):
+        self.bot = bot
+        self.token = token
+        self.gemini_token = gemini_token
+        self.message_ids_esperados = []
+        self.canalesPermitidos = []
+
+        # Configura la API de GenAI
+        genai.configure(api_key=self.gemini_token)
+
+        # Cargar datos
+        self.cargarDatos()
+        
+
+    @commands.Cog.listener()
+    async def on_ready(self):
+        print(f"BotIba está listo. Versión: {discord.__version__}")
+        await self.bot.change_presence(activity=discord.Activity(name="Jugando Valorant", url="https://discord.gg/vy8cSX6Wx2", type=discord.ActivityType.competing, details="Acompañame!"))
+
+        self.cleanup_empty_channels.start()
+        
+    async def cargarDatos(asd):
+        global message_ids_esperados 
+        try:
+            with open("datosGuardados.txt", "r") as file:
+                for line in file:
+                    message_ids_esperados.append(int(line))
+        except FileNotFoundError as e:
+            print(f"No se encontró el archivo de datos guardados. {e} la ruta actual es: {os.getcwd()}")
+        except Exception as e:
+            print(f"Error al cargar los datos guardados: {e}")
+
+    async def refrescarDatos(nuevosDatos):
+        try:
+            with open("datosGuardados.txt", "a") as file:
+                for message_id in nuevosDatos:
+                    file.write(f"{message_id}\n")
+                file.close()
+        except Exception as e:
+            print(f"Error al refrescar los datos guardados: {e}")
+
+    # Función para verificar el rol permitido
+    def tiene_rol_permiso(self, interaccion):
+        usuarios_permitidos = [831964731182678056, 698790817925431418]
+        if isinstance(interaccion, Interaction):
+            interaccion = interaccion.user.id
+        if interaccion in usuarios_permitidos:
+            return True
+        return False
+        
+    async def sync(self, ctx):
+        print("Sincronizando...")
+        if ctx.author.id == 831964731182678056:
+            await self.bot.tree.sync()
+            await ctx.send('Arbol de comandos actualizado.')
+        else:
+            await ctx.send('Debes ser administrador para sincronizarlo!')
+
+    @app_commands.command(
+        name="boton_con_reaccion",
+        description="Crea un mensaje que asigna un rol al usarse mediante un emoji",
+    )
+    async def boton_con_reaccion(self, Interaction: Interaction, mensaje: str, titulo: str = "Aviso", color: str = "0x0000FF"):
+        
+        if not self.tiene_rol_permiso(Interaction.user.id):
+            await Interaction.response.send_message("Acceso denegado.", ephemeral=True)
+            return
+
+        await Interaction.response.defer(thinking=True, ephemeral=True)
+
+        try:
+            nuevas_ids = []
+            color = int(color, 16)
+            
+            descripcion_con_saltos = mensaje.replace("\\n", "\n")
+            if titulo:
+                embed = discord.Embed(title=titulo, description=mensaje, color=color)
+            else:
+                embed = discord.Embed(description=mensaje, color=color)
+                
+            message = await Interaction.channel.send(embed=embed)
+            message_id = f"{message.id}"
+            
+            await message.add_reaction("✅")
+            nuevas_ids.append(message_id)
+            await self.refrescarDatos(nuevas_ids)
+                
+            await Interaction.followup.send(content="Botón con reacción creado correctamente.", ephemeral=True)
+        except Exception as e:
+            await Interaction.followup.send(content=f"Error al crear el botón con reacción: {e}", ephemeral=True)
+
+    @app_commands.command(
+        name="asignar_rol_reacciones",
+        description="Asigna un rol a los usuarios que reaccionaron a un mensaje",
+    )
+    async def asignar_rol_reacciones(self, interaccion: Interaction, mensaje_id: str, rol_id: str):
+        
+        if not self.tiene_rol_permiso(interaccion.user.id):
+            await interaccion.response.send_message("Acceso denegado.")
+            return
+        
+        await interaccion.response.defer(thinking=True, ephemeral=True)
+        channel = interaccion.channel
+        message = await channel.fetch_message(mensaje_id)
+        rol = discord.utils.get(interaccion.guild.roles, id=int(rol_id))
+        
+        if message is None:
+            await interaccion.followup.send(content="Mensaje no encontrado.")
+            return
+        
+        if rol is None:
+            await interaccion.followup.send(content="Rol no encontrado.")
+            return
+        
+        try:
+            for reaction in message.reactions:
+                async for user in reaction.users():
+                    # Convertir User a Member
+                    member = interaccion.guild.get_member(user.id)
+                    if member is not None:
+                        await member.add_roles(rol)
+            await interaccion.followup.send(content="Roles asignados correctamente.")
+        except Exception as e:
+            await interaccion.followup.send(content=f"Error al asignar roles: {e}")
+
+    @app_commands.command(
+        name="link",
+        description="Envía un link",
+    )
+    async def enviar_link(interaccion: Interaction, link: str):
+        try:
+            await interaccion.response.send_message(link)
+        except Exception as e:
+            await interaccion.followup.send(content=f"Error al enviar el link: {e}")
+        
+    @app_commands.command(
+        name="msg",
+        description="Envía un msg",
+    )
+    async def enviar_mensaje(self, Interaction: Interaction, msg: str):
+        if not self.tiene_rol_permiso(Interaction.user.id):
+            await Interaction.response.send_message("Acceso denegado.")
+            return
+        try:
+            channel = Interaction.channel
+            await Interaction.response.send_message("Enviado.", ephemeral = True)
+            await channel.send(msg)
+        except:
+            await Interaction.response.send_message("Error al enviar el mensaje.")
+
+    @app_commands.command(
+        name="enviar_aviso",
+        description="Envía un aviso a los canales que se especifiquen",
+    )
+    async def enviaraviso(self, Interaction: Interaction, mensaje: str, canales: str, start: int, end: int, embed: bool = False, extra: str = None, reaccion: bool = False):
+        
+        if not self.tiene_rol_permiso(Interaction.user.id):
+            await Interaction.response.send_message("Acceso denegado.")
+            return
+        
+        await Interaction.response.defer(thinking=True, ephemeral=True)
+        
+        try:
+            if embed:
+                mensaje = mensaje.replace("\\n", "\n")
+                mensajeembed = discord.Embed(title="Aviso", description=mensaje, color=discord.Color.blue())
+                await asyncio.sleep(5)
+                await Interaction.followup.send(f"Enviando... {mensaje}", embed=mensajeembed, ephemeral=True)
+            else:
+                await Interaction.followup.send(f"Enviando... {mensaje}", ephemeral=True)
+                
+            interactionChannel = Interaction.channel
+            channel_counter = 0
+            nuevalista = []
+            canalesNoencontrados = []
+            for i in range(start, end+1):
+                channel = discord.utils.get(Interaction.guild.channels, name=f'{canales}{i}')
+                
+                if channel is None: # Si el canal no existe, enviar un mensaje de error y salir del bucle
+                    canalesNoencontrados.append(f'{canales}{i}')
+                    continue
+                else:            
+                    if embed:
+                        if extra:
+                            message = await channel.send(extra, embed=mensajeembed)
+                        else:
+                            message = await channel.send(embed=mensajeembed)
+                        if reaccion:
+                            nuevalista.append(message.id)
+                            await message.add_reaction("✅")
+                    else:
+                        message = await channel.send(mensaje)
+                
+                    channel_counter += 1
+            await self.refrescarDatos(nuevalista)
+            await asyncio.sleep(10)
+            await Interaction.followup.send(content = f'Aviso enviado a {channel_counter} canales correctamente. No se encontraron los siguientes canales: {", ".join(canalesNoencontrados)}.')
+        except:
+            await asyncio.sleep(10)
+            await Interaction.followup.send(content = "Error al enviar el aviso.")
+
+    @app_commands.command(
+        name="borrar_ultimo_mensaje",
+        description="Borrar el último mensaje enviado a varios canales",
+    )
+    async def borrar_ultimo_mensaje(self, Interaction: Interaction, canales: str, start: int, end: int):
+        
+        if not self.tiene_rol_permiso(Interaction.user.id):
+            await Interaction.response.send_message("Acceso denegado.")
+            return
+
+        channel_counter = 0
+        
+        await Interaction.response.defer(thinking=True, ephemeral=True)
+        await asyncio.sleep(15)
+
+        for i in range(start, end+1):
+            channel = discord.utils.get(Interaction.guild.channels, name=f'{canales}{i}')
+            if channel is None:
+                await Interaction.channel.send(f'Canal {canales} {i} no encontrado.')
+                return
+
+            # Obtener el último mensaje enviado en el canal
+            messages = [msg async for msg in channel.history(limit=10)]
+            if messages:
+                last_message = messages[0]
+                if last_message.author.id == self.bot.user.id:
+                    await last_message.delete()
+                    channel_counter += 1
+
+    @app_commands.command(
+        name="crear_canales",
+        description="Crear varios canales",
+    )
+    async def crearcanales(self, Interaction: Interaction, nombres: str, start: int, end: int, categoria: str = None):
+        
+        if not self.tiene_rol_permiso(Interaction.user.id):
+            await Interaction.response.send_message("Acceso denegado.")
+            return
+
+        channel_counter = 0
+        channel_counter
+        global category
+        
+        guild = Interaction.guild
+        role_id = 1217353750528790659  # ID del rol que quieres añadir
+        role = guild.get_role(role_id)
+        overwrites = {
+            guild.default_role: discord.PermissionOverwrite(read_messages=False),
+            role: discord.PermissionOverwrite(read_messages=True, send_messages=True, manage_channels=True, manage_permissions=True)
+        }
+        
+        await Interaction.response.defer(thinking=True, ephemeral=True)
+
+        try:
+            for i in range(start, end+1):
+                if channel_counter % 50 == 0:
+                    if categoria is not None:
+                        category = discord.utils.get(guild.categories, id=int(categoria))
+                    else:
+                        category = await Interaction.guild.create_category('Categoria {}'.format(channel_counter // 50 + 1))
+
+                channel = await Interaction.guild.create_text_channel(f'{nombres} {i}', category=category, overwrites=overwrites)
+                channel_counter += 1
+                if channel_counter == end:
+                    await asyncio.sleep(10)
+                    await Interaction.followup.send(content = f"Se han creado {end} canales.")
+        except Exception as e:
+            await asyncio.sleep(10)
+            await Interaction.followup.send(content = f"Error al crear canales. IbaBotError Logger: {e}")
+
+    @app_commands.command(
+        name="am",
+        description="añadir miembro a un canal con su ID",
+    )
+    async def anadir_miembro(self, Interaction, member: discord.Member, otromiembro: discord.Member = None):
+        
+        if not self.tiene_rol_permiso(Interaction):
+            await Interaction.response.send_message("Acceso denegado.")
+            return
+        
+        channel = Interaction.channel
+        if channel is None:
+            await Interaction.response.send_message('Canal no encontrado.')
+            return
+
+        if isinstance(channel, discord.VoiceChannel):
+            await Interaction.response.send_message('Este comando solo funciona en canales de texto.')
+            return
+        
+        if otromiembro is not None:
+            await channel.set_permissions(member, read_messages=True)
+            await channel.set_permissions(otromiembro, read_messages=True)
+            await Interaction.response.send_message(f'{member.mention} y {otromiembro.mention} añadidos al canal correctamente.')
+            return
+        else:
+            await channel.set_permissions(member, read_messages=True)
+            await Interaction.response.send_message(f'{member.mention} añadido al canal correctamente.')
+
+    @app_commands.command(
+        name="eliminar_miembro",
+        description="Eliminar miembro de un canal con su ID",
+    )
+    async def rm(self, Interaction: Interaction, member: discord.Member):
+        
+        if not self.tiene_rol_permiso(Interaction.user.id):
+            await Interaction.response.send_message("Acceso denegado.")
+            return
+        
+        await Interaction.response.defer(thinking=True, ephemeral=True)
+        
+        channel = Interaction.channel
+        if channel is None:
+            await Interaction.followup.send('Canal no encontrado.')
+            return
+
+        if isinstance(channel, discord.VoiceChannel):
+            await Interaction.followup.send('Este comando solo funciona en canales de texto.')
+            return
+
+        await channel.set_permissions(member, read_messages=False)
+        await asyncio.sleep(5)
+        await Interaction.followup.send(f'{member.mention} removido del canal correctamente.')
+        
+    @app_commands.command(
+        name="eliminar_canales",
+        description="Eliminar varios canales",
+    )
+    async def eliminarcanales(self, Interaction: Interaction, nombre_de_los_canales: str, start: int, end: int):
+        
+        if not self.tiene_rol_permiso(Interaction.user.id):
+            await Interaction.response.send_message("Acceso denegado.")
+            return
+        
+        await Interaction.response.defer(thinking=True, ephemeral=True)
+        
+        channel_counter = 0
+        for i in range(start, end+1):
+            channel = discord.utils.get(Interaction.guild.channels, name=f'{nombre_de_los_canales}{i}')
+            if channel is None:
+                asyncio.sleep(5)
+                await Interaction.followup.send(f'Canal {nombre_de_los_canales} {i} no encontrado.')
+                return
+
+            await channel.delete()
+            channel_counter += 1
+
+        await asyncio.sleep(5)
+        await Interaction.followup.send(f'Canales con nombre {nombre_de_los_canales} eliminados correctamente.')
+
+    @app_commands.command(
+        name="embed",
+        description="Crea un mensaje embed personalizado",
+    )
+    async def crearembed(self, Interaction:Interaction, titulo: str, descripcion: str, extra: str = None, color: str = "0x0000FF"):
+        
+        if not self.tiene_rol_permiso(Interaction.user.id):
+            await Interaction.response.send_message("Acceso denegado.")
+            return
+        
+        await Interaction.response.defer(thinking=True)
+        descripcion_con_saltos = descripcion.replace("\\n", "\n")
+        
+        if extra:
+            embed = discord.Embed(title=titulo, description=descripcion_con_saltos, color=int(color, 16))
+            await asyncio.sleep(5)
+            await Interaction.followup.send(extra, embed=embed)
+            return
+        else:
+            embed = discord.Embed(title=titulo, description=descripcion_con_saltos, color=int(color, 16))
+            await asyncio.sleep(5)
+            await Interaction.followup.send(embed=embed)
+
+    @app_commands.command(
+        name="calcular",
+        description="Hace una operación matemática",
+    )
+    async def calcular(Interaction, numeroa: int = 0, operador: str = "+", numerob: int = 0):
+        
+        if operador == '+':
+            await Interaction.response.send_message(f'{numeroa} + {numerob} = {numeroa + numerob}')
+        elif operador == '-':
+            await Interaction.response.send_message(f'{numeroa} - {numerob} = {numeroa - numerob}')
+        elif operador == '*':
+            await Interaction.response.send_message(f'{numeroa} * {numerob} = {numeroa * numerob}')
+        elif operador == '/':
+            await Interaction.response.send_message(f'{numeroa} / {numerob} = {numeroa / numerob}')
+        else:
+            await Interaction.response.send_message('Operador no válido. Intente con +, -, * o /')
+            
+    @app_commands.command(
+        name="obtener_miembros",
+        description="Extrae los usuarios que hablaron en un canal",
+    )
+    async def lista_usuarios(self, Interaction: Interaction):
+        
+        if not self.tiene_rol_permiso(Interaction.user.id):
+            await Interaction.response.send_message("Acceso denegado.")
+            return
+        
+        usuariosparciales = []
+        usuarioscompletos = []
+        iteraciones = 0
+        
+        await Interaction.response.defer(thinking=True, ephemeral=True)
+        async for message in Interaction.channel.history(limit=300):
+            channel = Interaction.channel
+            if message.author not in usuariosparciales and not message.author.botIba:
+                usuario = f"<@{message.author.id}>"
+                if usuario not in usuarioscompletos:
+                    usuariosparciales.append(usuario)
+                    usuarioscompletos.append(usuario)
+                if len(usuariosparciales) > 50:
+                    await channel.send(f"{', '.join(str(usuario) for usuario in usuariosparciales)}")
+                    usuariosparciales = []  # Reiniciar la lista para la siguiente iteración
+                    iteraciones += 1
+        # Enviar la lista final de usuarios si no alcanza el límite de 1000
+        if usuariosparciales:
+            await asyncio.sleep(10)
+            await Interaction.followup.send(f"{', '.join(str(usuario) for usuario in usuariosparciales)}")
+
+    @app_commands.command(
+        name="guardar_copia",
+        description="Da un rol específico a un miembro.",
+    )
+    async def guardarCopia(self, interaction: Interaction, channel_id: str):
+        await interaction.response.defer(thinking=True, ephemeral=True)
+
+        channel = self.bot.get_channel(int(channel_id))    
+        send_channel_id = 1123769509866651770
+        send_channel = self.bot.get_channel(send_channel_id)
+        
+        content = f"CANAL GUARDADO AUTOMÁTICAMENTE EL {interaction.created_at.strftime('%d/%m/%Y, %H:%M:%S')} \n NOMBRE DEL CANAL: {channel.name} \n CONTENIDO:\n\n"
+        async for message in channel.history(limit=None, oldest_first=True):
+            content += f"[{message.created_at.strftime('%d/%m/%Y, %H:%M:%S')}] {message.author.name}: {message.content}\n\n"
+
+        # Convertir el contenido a bytes
+        bits = content.encode('utf-8')
+        
+        # Crear un objeto BytesIO
+        file = io.BytesIO(bits)
+        file.name = f"{channel.name}_backup.txt"  # Nombre del archivo de respaldo
+
+        # Enviar el archivo al canal de destino
+        await channel.delete()
+        await send_channel.send(f"Contenido del canal {channel.name} guardado automáticamente: \n", file=discord.File(file))
+        await asyncio.sleep(5)
+        await interaction.followup.send("Copia del canal guardada correctamente.")
+
+    @app_commands.command(
+        name="confesion",
+        description="Envía una confesión anónima",
+    )
+    async def confesion(Interaction: Interaction, mensaje: str):
+        channel = Interaction.channel
+        if channel is None:
+            await Interaction.response.send_message("Canal no encontrado.")
+            return
+        await Interaction.response.defer(thinking=True, ephemeral=True)
+
+        if channel.id == 1123771810928930826:        
+            usuarioID = str(Interaction.user.id)
+            membed = discord.Embed(title="Confesión anónima", description=mensaje, color=discord.Color.green())
+            membed.set_footer(text=f"Confesión enviada por un usuario anónimo.\n{usuarioID.replace('1', 'a')}", 
+                            icon_url="https://cdn.discordapp.com/icons/747562087319863417/a_d3c86b99d7ce28681e47f669c87f85ef.gif?size=4096")
+            membed.timestamp = Interaction.created_at
+            await channel.send(embed=membed)
+            await asyncio.sleep(5)
+            await Interaction.followup.send("Confesión enviada correctamente.", ephemeral=True)
+        else:
+            await asyncio.sleep(5)
+            await Interaction.followup.send("No puedes enviar confesiones en este canal.", ephemeral=True)
+
+    @app_commands.command(
+        name="iba_banana",
+        description="Mira cuanto mide tu banana",
+    )
+    async def iba_banana(self, Interaction: Interaction):
+        medidaRandom = random.randint(1, 40)
+        mEmbed = discord.Embed(title="", description=f"## ¡Increible! 🍌 \nA {Interaction.user.mention} le mide {medidaRandom} cm la banana", color=discord.Color.orange())
+        mEmbed.set_image(url="https://images-ext-1.discordapp.net/external/ywUzO838uF66iFgri7ikbwVd_xD6k3flMWfy-mGQ9Iw/https/cdn.nekotina.com/res/menus/banana.png?format=webp&quality=lossless&width=700&height=700")
+        await Interaction.response.send_message(embed=mEmbed)
+
+    @app_commands.command(
+        name="bola_magica",
+        description="Hazle una pregunta a la bola mágica",
+    )
+    async def bola_magica(self, Interaction: Interaction, pregunta: str):
+        respuesta = random.choice(respuestasMagicas)
+        pensamiento = random.choice(pensamientoMagico)
+        mensaje = await Interaction.response.send_message(f"> **{Interaction.user.name}**: {pregunta}\n🤔 {pensamiento}")
+        await asyncio.sleep(delay=4)
+        await Interaction.edit_original_response(content=f"> **{Interaction.user.name}**: {pregunta}\n🔮 {respuesta}")
+        
+    @app_commands.command(
+        name="timeout",
+        description="Mutea a un miembro por un tiempo determinado",
+    )
+    async def timeout(self, Interaction: Interaction, miembro: discord.Member, segundos: int = None, minutos: int = None, razon: str = None):
+        if not self.tiene_rol_permiso(Interaction.user.id):
+            await Interaction.response.send_message("Acceso denegado.")
+            return
+        
+        await Interaction.response.defer(thinking=True)
+        asyncio.sleep(5)
+        
+        canal = Interaction.channel
+        if minutos is not None and segundos is None:
+            await canal.send(f"{miembro.mention} ha sido muteado por {minutos} minutos.")
+            await miembro.timeout(discord.utils.utcnow() + timedelta(minutes=minutos))
+        elif segundos is not None and minutos is None:
+            await canal.send(f"{miembro.mention} ha sido muteado por {segundos} segundos.")
+            await miembro.timeout(discord.utils.utcnow() + timedelta(seconds=segundos))
+            
+        await asyncio.sleep(5)
+        await Interaction.followup.send(f"{miembro.mention} ha sido muteado correctamente.", ephemeral=True)
+
+    @app_commands.command(
+        name="md",
+        description="Envía un mensaje directo a un miembro",
+    )
+    async def mensaje_directo(self, Interaction: Interaction, miembro: discord.Member, mensaje: str):
+        if not self.tiene_rol_permiso(Interaction.user.id):
+            await Interaction.response.send_message("Acceso denegado.")
+            return
+        
+        await Interaction.response.defer(thinking=True, ephemeral=True)
+        
+        administrador = self.bot.get_user(831964731182678056)
+        try:
+            await miembro.send(mensaje)
+            await administrador.send(f"Mensaje enviado a {miembro.mention} correctamente. Mensaje: {mensaje}")
+            await asyncio.sleep(5)
+            await Interaction.followup.send(f"Mensaje enviado a {miembro.mention} correctamente.", ephemeral=True)
+        except:
+            await asyncio.sleep(5)
+            await Interaction.followup.send(f"No se pudo enviar el mensaje a {miembro.mention}.", ephemeral=True)
+
+    @app_commands.command(
+        name="renombrar",
+        description="Renombra un canal",
+    )
+    async def renombrar(self, Interaction: Interaction, nombre: str):
+        if not self.tiene_rol_permiso(Interaction.user.id):
+            await Interaction.response.send_message("Acceso denegado.")
+            return
+        
+        await Interaction.response.defer(thinking=True, ephemeral=True)
+        canal = Interaction.channel
+        await canal.edit(name=nombre)
+        
+        await asyncio.sleep(5)
+        await Interaction.followup.send(f"Canal renombrado a {nombre} correctamente.", ephemeral=True)
+
+    @app_commands.command(
+        name="limpiar_rol",
+        description="Elimina un rol de todos los miembros",
+    )
+    async def limpiar_rol(self, Interaction: Interaction, rol: discord.Role):
+        if not self.tiene_rol_permiso(Interaction.user.id):
+            await Interaction.response.send_message("Acceso denegado.")
+            return
+        
+        await Interaction.response.defer(thinking=True, ephemeral=True)
+        for miembro in rol.members:
+            await miembro.remove_roles(rol)
+        
+        await asyncio.sleep(5)
+        await Interaction.followup.send(f"Rol {rol.name} eliminado de todos los miembros correctamente.", ephemeral=True)
+        
+    @app_commands.command(
+        name="clonar_categoria",
+        description="Comando para clonar una categoría completa",
+    )
+    async def clonar_categoria(self, Interaction: Interaction, idc: str = None):
+        if not self.tiene_rol_permiso(Interaction.user.id):
+            await Interaction.response.send_message("Acceso denegado.")
+            return
+        
+        await Interaction.response.defer(thinking=True, ephemeral=True)
+        try:
+            category = discord.utils.get(Interaction.guild.categories, id=int(idc))
+            if category is None:
+                await Interaction.followup.send(f'La categoría no existe.')
+                return
+            
+            new_category = await Interaction.guild.create_category(name=category.name + "Nueva")
+            for channel in category.channels:
+                if isinstance(channel, discord.TextChannel):
+                    await new_category.create_text_channel(name=channel.name)
+                elif isinstance(channel, discord.VoiceChannel):
+                    await new_category.create_voice_channel(name=channel.name)
+            
+            await asyncio.sleep(5)
+            await Interaction.followup.send(f'Categoría {new_category.name} creada correctamente.')
+        except:
+            await Interaction.followup.send("Error al clonar la categoría.")
+
+    @commands.command()
+    async def tag(ctx, id: str):
+        try:
+            await ctx.send(f"Hola. El canal solicitado es: <#{id}>")
+            await ctx.message.delete()
+        except:
+            await ctx.send("Hola. Me siento mal y no puedo mencionar canales🤮")
+        
+    @commands.command()
+    async def md(self, ctx, member: discord.Member, *, message):
+        if not self.tiene_rol_permiso(ctx.author.id):
+            await ctx.send("Acceso denegado.")
+            return
+        
+        administrador = self.bot.get_user(831964731182678056)
+        print(f"Enviando MD....")
+        try:
+            await member.send(message)
+            if ctx.guild is not None:
+                await ctx.send(f"Mensaje enviado a {member.mention} correctamente.")
+            await administrador.send(f"Mensaje enviado a {member.mention} correctamente. Mensaje: {message}")
+            print(f"Mensaje enviado a {member.mention} correctamente.")
+        except:
+            print(f"No se pudo enviar el mensaje a {member.mention}.")
+            await ctx.send(f"No se pudo enviar el mensaje a {member.mention}.")
+
+    @commands.Cog.listener()
+    async def on_raw_reaction_add(self, payload):
+        # Comprobar si la reacción añadida es el emoji que estás buscando
+        if str(payload.emoji) == "✅":
+            # Obtener el canal donde está el mensaje
+            channel = self.bot.get_channel(payload.channel_id)
+            # Obtener el mensaje
+            message = await channel.fetch_message(payload.message_id)
+            await self.cargarDatos()
+            if payload.message_id in message_ids_esperados:
+                # Extrae el rol a asignar del mensaje reaccionado
+                message_content = message.embeds[0].description
+                rolAsignado = message_content.split()[-1]
+                rolAsignado = rolAsignado.replace("<@&", "")
+                rolAsignado = rolAsignado.replace(">", "")
+                rolAsignado = int(rolAsignado)
+
+                # Obtener el miembro que añadió la reacción
+                guild = self.bot.get_guild(payload.guild_id)
+                member = guild.get_member(payload.user_id)
+                
+                rol = discord.utils.get(member.guild.roles, id=rolAsignado)
+
+                if rol is not None:
+                    await member.add_roles(rol)
+                else:
+                    print(f"No se encontró ningún rol con el ID {rolAsignado}")
+                    
+    @commands.Cog.listener()
+    async def on_voice_state_update(member, before, after):
+        temporal = 1233664781588758550
+        
+        CategoriaEquipos = 1305690921261862942
+        if after.channel is not None and after.channel.id == temporal:
+            guild = member.guild
+            
+            # Verificar si el botIba tiene permisos suficientes
+            if not guild.me.guild_permissions.manage_channels:
+                print("El botIba no tiene permiso para gestionar canales de voz.")
+                return
+
+            rol_administrador = discord.utils.get(guild.roles, id=1217353750528790659)
+            
+            overwrites = {
+                guild.default_role: discord.PermissionOverwrite(read_messages=True, connect=False),
+                rol_administrador: discord.PermissionOverwrite(read_messages=True, connect=True, manage_channels=True, manage_permissions=True),
+                member: discord.PermissionOverwrite(connect=True, mute_members=True, manage_channels=True, manage_permissions=True, move_members=True),
+            }
+            
+            # Verifica si es el canal de equipos para ingresar a los usuarios a la categoría de equipos
+            if after.channel.id == temporal:
+                maincategory = discord.utils.get(guild.categories, id=CategoriaEquipos)
+                try:
+                    channel2 = await guild.create_voice_channel(name=f'Equipo: {member.name}', category=maincategory, overwrites=overwrites)
+                    await member.move_to(channel2)
+                except Exception as e:
+                    print(f"Error al crear o eliminar el canal: {e}")
+                
+
+    @tasks.loop(minutes=15)  # Ejecutar esta tarea cada 10 minutos
+    async def cleanup_empty_channels(self):
+        guild = self.bot.get_guild(747562087319863417)
+        categorias = []
+        category = discord.utils.get(guild.categories, id=1305690921261862942)
+    
+        categorias.append(category)
+        
+        for categoria in categorias:
+            if categoria is not None:
+                for channel in categoria.voice_channels:
+                    if len(channel.members) == 0:
+                        try:
+                            await channel.delete()
+                        except Exception as e:
+                            print(f"Error al eliminar el canal: {e}")
+
+    @commands.Cog.listener()
+    async def on_message(self, message: discord.Message):
+        if message.guild is not None and message.guild.id == 747562087319863417:
+            if message.author.bot:
+                if message.author.id == 1239022005957951498:
+                    pass
+                else:
+                    return
+            if message.author.id == 276060004262477825:
+                return
+            try:
+                print(f"Mensaje recibido: {message.content} de {message.author} con ID: {message.author.id}")
+            except UnicodeEncodeError:
+                print("Mensaje recibido contiene caracteres no imprimibles.")
+
+            if "discord.com/" in message.content or "steamcommunity.com/gift" in message.content or "http://" in message.content or "https://" in message.content or "discord.gg/" in message.content:
+                # validar los roles del usuario para evitar que los administradores sean muteados
+                if message.author.guild_permissions.administrator:
+                    return
+                equipoTrabajo = discord.utils.get(message.guild.roles, id=1217353750528790659)
+                if equipoTrabajo in message.author.roles:
+                    return
+                autor = message.author
+                canal = discord.utils.get(message.guild.channels, id=1239589131269705811)
+                embed = discord.Embed(title="Registro", description=f"Se detectó posible scam... \n Mensaje: ||{message.content}|| | Usuario: {autor.mention}", color=discord.Color.red())
+                await message.delete()
+                if "http://" in message.content or "https://" in message.content and not "discord.gg/" in message.content and not "steamcommunity.com/gift" in message.content:
+                    await autor.timeout(discord.utils.utcnow() + datetime.timedelta(seconds=10), reason="ENLACE DETECTADO. Por precaución serás muteado 1 minuto.")
+                    await message.channel.send(f"{message.author.mention} ha sido aislado temporalmente por enviar un enlace. Si crees que es un error, vuelve a intentarlo con /link.")
+                else:
+                    await canal.send(f"Advertencia de SCAM o SPAM <@&1217353750528790659>", embed=embed)
+                    await autor.timeout(discord.utils.utcnow() + datetime.timedelta(minutes=10), reason="Cuenta probablemente Hackeada.")
+                    await message.channel.send(f"{message.author.mention} ha sido aislado temporalmente por posible SCAM.")
+
+        if message.channel.type == discord.ChannelType.private:
+            if message.author.self.bot:
+                return
+            print(f"Mensaje recibido en MD: {message.content} de {message.author} con ID: {message.author.id}")
+            administrador = self.bot.get_user(831964731182678056)
+            if message.author.id != 831964731182678056:
+                await administrador.send(f"Mensaje recibido de {message.author.mention}: {message.content}. Hora: {message.created_at}")
+        
+        await self.bot.process_commands(message)
+        
+        if self.bot.user.mentioned_in(message):
+            if message.mention_everyone:
+                return
+            if message.author.bot:
+                return
+            pregunta = message.content.replace(f"<@!{self.bot.user.id}>", "")
+            model = genai.GenerativeModel('models/gemini-pro')
+            usuario = message.author
+            
+            respuesta_texto = model.generate_content(f"Responde brevemente lo que se te pida de manera clara, consisa sin mucho texto. {pregunta}")
+            try:
+                if "Error al obtener respuesta" in respuesta_texto:
+                    await message.channel.send("**Respuesta:**\n No puedo responder ahora mismo. Lo siento... Error: " + respuesta_texto)
+                else:
+                    await message.channel.send(f"**Respuesta:**\n ```{respuesta_texto.text}```\n\n-# Respuesta a: {usuario.mention}")
+            except Exception as e:
+                await message.channel.send(f"No puedo responder ahora mismo. Lo siento. Motivo: {e}")
+                
+        if message.channel.id == 1242862376613576855:
+            try:
+                sugerencia = discord.Embed(title=f"Nueva sugerencia de: {message.author.name}", description=f">>> {message.content}", color=discord.Color.green())
+                sugerencia.set_footer(text=f"Usuario: {message.author.id}")
+                sugerencia.set_author(name=message.author.name)
+                sugerencia.set_thumbnail(url=message.author._avatar)
+                sugerenciaEnviada: discord.message = await message.channel.send(embed=sugerencia)
+                await sugerenciaEnviada.add_reaction("✅")
+                
+                await sugerenciaEnviada.add_reaction("❌")
+                hilo = await sugerenciaEnviada.create_thread(name=f"Sugerencia de {message.author.name}", auto_archive_duration=1440)
+                await message.delete()
+            except Exception as e:
+                await message.channel.send(f"Tuve un problema al enviar la sugerencia... Error: {e}") 
+
+    @commands.Cog.listener()
+    async def on_delete(self, message):
+        id_eliminada = message.id
+        if id_eliminada in message_ids_esperados:
+            message_ids_esperados.remove(id_eliminada)
+            await self.refrescarDatos(message_ids_esperados)
+
+    @commands.Cog.listener()
+    async def on_member_join(member):
+        canal = discord.utils.get(member.guild.channels, id=1123762752591233024)
+        embed = discord.Embed(title="Bienvenid@!", description=f"Hola! {member.mention} Bienvenido al servidor, contigo somos {len(member.guild.members)} ¡Esperamos que te diviertas en {member.guild.name}! ★", color=discord.Color.green())
+        embed.set_image(url="https://i.pinimg.com/originals/e0/6c/ad/e06cad869e8b19c426c2c3cec414fe2e.gif")
+        print(f"Nuevo miembro: {member.name}")
+        await canal.send(embed=embed)

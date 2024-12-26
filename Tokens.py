@@ -1,3 +1,0 @@
-DISCORD_TOKEN = "MTE1NTk2MDUxNDEzMjg1Njg1Mw.GZX4gW.bODHeDaSBnePr0-iJpNPnfETtJlKrgiyvgBMic"
-
-GEMINI_TOKEN = "AIzaSyDQKhml9veePggmh81qumUbHtViaYHL0is"
