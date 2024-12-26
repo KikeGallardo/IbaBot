@@ -10,13 +10,24 @@ class BotJack(commands.Cog):
         self.token = token
         self.gemini_token = gemini_token
 
+        self.rol_bienvenida = None
+
         # Configura la API de GenAI
         genai.configure(api_key=self.gemini_token)
 
     @commands.Cog.listener()
     async def on_ready(self):
         print("BotJack iniciado correctamente.")
+        self.rol_bienvenida = discord.utils.get(self.bot.guilds[0].roles, id=1321723949540839474)
         await self.bot.change_presence(activity=discord.Activity(name="Atendiendo el Bar", url="https://discord.gg/j6sZ7mQh", type=discord.ActivityType.competing, details="Acompañame!"))
+
+    @commands.command()
+    async def sync(self, ctx):
+        try:
+            await self.bot.tree.sync()
+            await ctx.send("Sincronización completada.")
+        except Exception as e:
+            await ctx.send(f"No se pudo sincronizar. Error: {e}")
 
     @commands.command()
     async def hola(self, ctx):
@@ -69,3 +80,22 @@ class BotJack(commands.Cog):
                     await message.channel.send(f"**Respuesta:**\n ```{respuesta_texto.text}```\n\n-# Respuesta a: {usuario.mention}")
             except Exception as e:
                 await message.channel.send(f"No puedo responder ahora mismo. Lo siento. Motivo: {e}")
+    
+    @commands.Cog.listener()
+    async def on_member_join(self, member):
+        canal = discord.utils.get(member.guild.channels, id=1123762752591233024)
+        embed = discord.Embed(title="Bienvenid@!", description=f"Hola! {member.mention} Bienvenido al Yellow Jack, contigo somos {len(member.guild.members)} ¡Esperamos que te disfrutes el servicio en {member.guild.name}! ★", color=discord.Color.green())
+        embed.set_image(url="https://i.giphy.com/media/v1.Y2lkPTc5MGI3NjExb3V0ODkwcWpwZGQ1ZzIxZjA4NHQzemR4Y3VqcGQ2MHQwdmhwcTNsaCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9dg/km7QNaRa2LW4FxeWDW/giphy.gif")
+        print(f"Nuevo miembro: {member.name}")
+        await canal.send(embed=embed)
+        await member.add_roles(self.rol_bienvenida)
+
+
+    @discord.app_commands.command(name="embed", description="Genera un embed personalizado.")
+    async def embed(self, ctx: discord.Interaction, title: str, descripcion: str):
+
+        descripcion_con_saltos = descripcion.replace("\\n", "\n")
+
+        embed = discord.Embed(title=title, description=descripcion_con_saltos, color=discord.Color.gold())
+        await ctx.response.send_message("Embed generado correctamente.", ephemeral=True)
+        await ctx.channel.send(embed=embed)
