@@ -1,7 +1,10 @@
 import discord
 from discord.ext import commands
 import google.generativeai as genai
-
+from PIL import Image
+import io
+import base64
+import requests
 
 # Crear el segundo bot
 class BotJack(commands.Cog):
@@ -9,6 +12,8 @@ class BotJack(commands.Cog):
         self.bot = bot
         self.token = token
         self.gemini_token = gemini_token
+        self.channel_context = {}  
+        self.max_context_messages = 10
 
         self.rol_bienvenida = None
 
@@ -68,18 +73,99 @@ class BotJack(commands.Cog):
                 return
             if message.author.bot:
                 return
-            pregunta = message.content.replace(f"<@!{self.bot.user.id}>", "")
-            model = genai.GenerativeModel('tunedModels/bartest-40tjyja05ojs')
-            usuario = message.author
             
-            respuesta_texto = model.generate_content(pregunta)
+            pregunta = message.content.replace(f"<@{self.bot.user.id}>", "").strip()
+            model = genai.GenerativeModel('gemini-1.5-flash')
+            usuario = message.author
+            canal_id = message.channel.id
+            
+            # Obtener el historial de conversación del canal
+            if canal_id not in self.channel_context:
+                self.channel_context[canal_id] = []
+            conversation_history = self.channel_context[canal_id]
+            
+            # Agregar el nuevo mensaje al historial
+            conversation_history.append({"author": usuario.name, "text": pregunta})
+            # Limitar el tamaño del historial
+            if len(conversation_history) > self.max_context_messages:
+                conversation_history = conversation_history[-self.max_context_messages:]
+            self.channel_context[canal_id] = conversation_history
+           
+            content_parts = []
+
+            # Manejar archivos adjuntos
+            for attachment in message.attachments:
+                try:
+                    # Descarga el archivo
+                    response = requests.get(attachment.url)
+                    response.raise_for_status()
+                    file_bytes = response.content
+                    
+                    # Detecta el tipo de archivo
+                    if attachment.content_type.startswith('image'):
+                        content_parts.append({
+                        "mime_type": attachment.content_type,
+                        "data": file_bytes
+                        })
+                    elif attachment.content_type.startswith('video'):
+                        content_parts.append({
+                            "mime_type": attachment.content_type,
+                            "data": file_bytes
+                        })
+                    elif attachment.content_type.startswith('audio'):
+                        content_parts.append({
+                            "mime_type": attachment.content_type,
+                            "data": file_bytes
+                        })
+                    else:
+                      await message.channel.send(f"No puedo procesar archivos con este formato: {attachment.content_type}")
+                except requests.exceptions.RequestException as e:
+                    await message.channel.send(f"Error al descargar el archivo adjunto: {e}")
+            
+             # Agregar el texto del prompt con el historial, si no hay texto, se envia un espacio
+            if conversation_history:
+               formatted_history = "\n".join([f"{msg['author']}: {msg['text']}" for msg in conversation_history])
+               content_parts.append(f"Historial de conversación:\n{formatted_history}\nUsuario: {pregunta}")
+            else:
+              content_parts.append(pregunta)
+           
             try:
+                response = model.generate_content(content_parts)
+
+                if response.parts:
+                    image_part = None
+                    for part in response.parts:
+                        if hasattr(part, 'mime_type') and part.mime_type.startswith('image/'):
+                            image_part = part
+                            break
+                    
+                    if image_part:
+                        image_bytes = image_part.data
+                        
+                        # Enviar imagen
+                        image = Image.open(io.BytesIO(image_bytes))
+                        with io.BytesIO() as image_binary:
+                            image.save(image_binary, 'png')
+                            image_binary.seek(0)
+                            await message.channel.send(file=discord.File(fp=image_binary, filename='generated_image.png'))
+                        await message.channel.send(f"-# Respuesta a: {usuario.mention}")
+                        return
+                
+                # Si no hay imagen en la respuesta o hubo algún error
+                respuesta_texto = ""
+                for part in response.parts:
+                   if hasattr(part, 'text'):
+                      respuesta_texto += part.text
+                if not respuesta_texto :
+                  respuesta_texto = "Respuesta vacía de Gemini."
+
                 if "Error al obtener respuesta" in respuesta_texto:
                     await message.channel.send("**Respuesta:**\n No puedo responder ahora mismo. Lo siento... Error: " + respuesta_texto)
                 else:
-                    await message.channel.send(f"**Respuesta:**\n ```{respuesta_texto.text}```\n\n-# Respuesta a: {usuario.mention}")
+                   await message.channel.send(f"**Respuesta:**\n`{respuesta_texto}`\n-# Respuesta a: {usuario.mention}")
             except Exception as e:
                 await message.channel.send(f"No puedo responder ahora mismo. Lo siento. Motivo: {e}")
+                print(f"Error en respuesta: {e}")
     
     @commands.Cog.listener()
     async def on_member_join(self, member):
