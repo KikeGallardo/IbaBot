@@ -7,7 +7,7 @@ import os
 import asyncio
 import io
 import random
-import diccionariosBot
+from diccionariosBot import *
 import datetime
 from PIL import Image
 import base64
@@ -851,9 +851,9 @@ class BotIba(commands.Cog):
                   respuesta_texto = "Respuesta vacía de Gemini."
 
                 if "Error al obtener respuesta" in respuesta_texto:
-                    await message.channel.send("**Respuesta:**\n No puedo responder ahora mismo. Lo siento... Error: " + respuesta_texto)
+                    await message.channel.send("No puedo responder ahora mismo. Lo siento... Error: " + respuesta_texto)
                 else:
-                   await message.channel.send(f"**Respuesta:**\n`{respuesta_texto}`\n-# Respuesta a: {usuario.mention}")
+                   await message.channel.send(f"{respuesta_texto}\n-# Respuesta a: {usuario.mention}")
             except Exception as e:
                 await message.channel.send(f"No puedo responder ahora mismo. Lo siento. Motivo: {e}")
                 print(f"Error en respuesta: {e}")

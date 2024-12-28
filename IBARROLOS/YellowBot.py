@@ -13,7 +13,7 @@ class BotJack(commands.Cog):
         self.token = token
         self.gemini_token = gemini_token
         self.channel_context = {}  
-        self.max_context_messages = 10
+        self.max_context_messages = 3
 
         self.rol_bienvenida = None
 
@@ -160,9 +160,9 @@ class BotJack(commands.Cog):
                   respuesta_texto = "Respuesta vacía de Gemini."
 
                 if "Error al obtener respuesta" in respuesta_texto:
-                    await message.channel.send("**Respuesta:**\n No puedo responder ahora mismo. Lo siento... Error: " + respuesta_texto)
+                    await message.channel.send("No puedo responder ahora mismo. Lo siento... Error: " + respuesta_texto)
                 else:
-                   await message.channel.send(f"**Respuesta:**\n`{respuesta_texto}`\n-# Respuesta a: {usuario.mention}")
+                   await message.channel.send(f"{respuesta_texto}\n-# Respuesta a: {usuario.mention}")
             except Exception as e:
                 await message.channel.send(f"No puedo responder ahora mismo. Lo siento. Motivo: {e}")
                 print(f"Error en respuesta: {e}")
