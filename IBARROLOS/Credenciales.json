@@ -1,0 +1,13 @@
+{
+  "type": "service_account",
+  "project_id": "gen-lang-client-0758387832",
+  "private_key_id": "52ecbfe93285949751b03aac17d11d69f0f412ed",
+  "private_key": "-----BEGIN PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC5s4iuzQ3YWKGf\nMHuZ/DvhbEItELdVXfaTaW7eV2ilSNugRhQCb4tfslX1OKN1eQ6De8R4Yix1YDv+\nDkkB/M34SddPvpMHJprZCV/EWRnbcw5MwfIJNcaNylSzeB07O+FHroafCiRUZ9Qk\nC6iemgQKHGredvfhibiLBmiB0GZAbrjHiraWJeUn19JwzMObOov0HOQRaMF/9g99\nAZ3MNr1rc9hdWEYQHF3FgF/P7n57J6+dhEO85hxGX3D0iqnjiL5z6s6TZrVy5pfs\nDDXuyZ9YXl9ww8jBMwchKoSz1X2nA3v6zFsvadj/9itFSWJc52PaKAbEFZdgMftN\nAN41NMKNAgMBAAECggEAEVmHvKUl1P+64e+arLFXOuFtcV5tcolb3zvrgtRxz3d2\nJYxGlE+tmtxDkaygAPq1c21d1s19T94U3NCi24+uArOLbUTl4bYmo35vtx2H/+vI\n+zznixq+GUM9FKN1P7KBgrv4keVVrZkhxdhdAaxsEjHDflNpJ2ZBmqOXogFBfGVy\n4+0CeDCz1+X25Tp1h+VeUYvNTVrmK9Rcr1x3XrW8LZaEGKm5I+e5eCjjmq1Cz/iH\nGHCfn/QA5PIy4zydOl7DyL1LC+slotk0Sk0xlOqF9N9ygd5hodcxRK2nTXwhu3fH\n/qhkkMnY2CHOCf/jBJdVOhmCwI/u8k4rzZMWIVVzNQKBgQDxbwvUssQWj/5Cm8XA\nCRq5QHMEeVQcSxAn1zNUFxtzE9014zn71RZph36H8AR6AmDrmNxgFgHxwJBZBM4q\nKWVky9f10+xSCbxLmwly9EN2z1g+Y6ZbYzI2gl3mL2+ips9KhZCAzU1lwOuo336v\nPnQKPHKJYhPovEkTFcAKbu9NUwKBgQDE57KVk8+uX+qrq1QUPOutc/uIqlfPsk3y\nh5zsC/DRCgCtTFgponc+CnuaQ/hWc15n/yYRXhMVM7Dp+DPjPAps3iwGZSlL30iw\nGEFFlk1YLn1FPr9gZZ6u7Vzc7t5iJWSW3p6ZEbGvE52WmY4d7COVww5Mq/BkwLYw\nA3Su9unUnwKBgHyzeI7hzrpAoXlR7+/iQ/VPPpke+byrYKrTUmWqkbj8l5NPzBEw\n3KShIU+hPw6tz9WgXKMceuCdL3FrM/k+7GoFh4Qnc7Zj5OfAKj8/vuDM86011yT4\ntWTGLS3JboW6VvMMzbhZUhKudIoC9fIZ9eGbmyUujU32gl/jKg+5gMyVAoGAdfZQ\n2Kdqvg6caigEAPPWRV28jU1vufAaHnf8HLWymakiaq/YCWlZgoOJNQwPVMtc/XSv\n+6ueRw9mp2SYwUORA1O+kD4+lUO5KjX9tJCs2W1QgxFqWXfHrwhon7tC4w1/y5qm\n7RDaoAZiXHy11VtInkny4SAIrnN9Mhp/5unpgAUCgYEAnv30LX+uQShSlX4zQ4e7\n+3LOdV3QOHmr6sNfGD898CjxYQGik7zWMDIos0iioDD0ch3qzKmu86k/hvE/zeRx\nUrfGQHTHJnu58XzhaQ7roawIiGNvAupye0fYaX0kJvRWiCKvNrmsWANTDbuvNg6f\ngRgWCqoLghUsIFasrrwTQXQ=\n-----END PRIVATE KEY-----\n",
+  "client_email": "yellow-jack@gen-lang-client-0758387832.iam.gserviceaccount.com",
+  "client_id": "117341420299686187493",
+  "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+  "token_uri": "https://oauth2.googleapis.com/token",
+  "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
+  "client_x509_cert_url": "https://www.googleapis.com/robot/v1/metadata/x509/yellow-jack%40gen-lang-client-0758387832.iam.gserviceaccount.com",
+  "universe_domain": "googleapis.com"
+}

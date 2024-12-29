@@ -1,10 +1,12 @@
 import discord
+from discord import app_commands, Interaction, guild
 from discord.ext import commands
 import google.generativeai as genai
 from PIL import Image
 import io
 import base64
 import requests
+from modalTest import *
 
 # Crear el segundo bot
 class BotJack(commands.Cog):
@@ -25,7 +27,14 @@ class BotJack(commands.Cog):
         print("BotJack iniciado correctamente.")
         self.rol_bienvenida = discord.utils.get(self.bot.guilds[0].roles, id=1321723949540839474)
         await self.bot.change_presence(activity=discord.Activity(name="Atendiendo el Bar", url="https://discord.gg/j6sZ7mQh", type=discord.ActivityType.competing, details="Acompañame!"))
+        self.canalVentas = discord.utils.get(self.bot.guilds[0].channels, id=1321720936529006659)
 
+        servidor = discord.utils.get(self.bot.guilds, id=1321720935992135680)
+        fichasC = discord.utils.get(servidor.channels, id=1321720936529006658)
+        await fichasC.purge()
+        view = FichajeView()
+        await fichasC.send("Bienvenido.", view=view)
+        
     @commands.command()
     async def sync(self, ctx):
         try:
@@ -166,7 +175,23 @@ class BotJack(commands.Cog):
             except Exception as e:
                 await message.channel.send(f"No puedo responder ahora mismo. Lo siento. Motivo: {e}")
                 print(f"Error en respuesta: {e}")
-    
+
+    @app_commands.command(
+            name="rventa", 
+            description="Completa un cuestionario."
+            )
+    async def registrar(self, interaction: Interaction):
+        view = VentaView()
+        await interaction.response.send_message(f"¡Bienvenido al Yellow Jack! Por favor, completa tu venta {interaction.user.mention}, favor de hacer 1 venta a la vez!.", view=view)
+
+    @app_commands.command(
+            name="fichaje",
+            description="Registra tu fichaje."
+            )
+    async def fichaje(self, interaction: Interaction):
+        view = FichajeView()
+        await interaction.response.send_message("¡Bienvenido al Yellow Jack! Por favor, registra tu fichaje.", view=view)
+
     @commands.Cog.listener()
     async def on_member_join(self, member):
         canal = discord.utils.get(member.guild.channels, id=1123762752591233024)
