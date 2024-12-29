@@ -194,7 +194,7 @@ class BotJack(commands.Cog):
 
     @commands.Cog.listener()
     async def on_member_join(self, member):
-        canal = discord.utils.get(member.guild.channels, id=1123762752591233024)
+        canal = discord.utils.get(member.guild.channels, id=1321720936000655457)
         embed = discord.Embed(title="Bienvenid@!", description=f"Hola! {member.mention} Bienvenido al Yellow Jack, contigo somos {len(member.guild.members)} ¡Esperamos que te disfrutes el servicio en {member.guild.name}! ★", color=discord.Color.green())
         embed.set_image(url="https://i.giphy.com/media/v1.Y2lkPTc5MGI3NjExb3V0ODkwcWpwZGQ1ZzIxZjA4NHQzemR4Y3VqcGQ2MHQwdmhwcTNsaCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9dg/km7QNaRa2LW4FxeWDW/giphy.gif")
         print(f"Nuevo miembro: {member.name}")
