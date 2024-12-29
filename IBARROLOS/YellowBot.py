@@ -22,6 +22,20 @@ class BotJack(commands.Cog):
         # Configura la API de GenAI
         genai.configure(api_key=self.gemini_token)
 
+    async def autenticar_admin(self, usuario):
+        # Revisa que el usuario tenga cierto rol para poder usar los comandos
+        rol = discord.utils.get(usuario.roles, id=1321720935992135687)
+        if rol in usuario.roles:
+            return True
+        return False
+    
+    async def autenticar_empleado(self, usuario):
+        # Revisa que el usuario tenga cierto rol para poder usar los comandos
+        rol = discord.utils.get(usuario.roles, id=1321720935992135684)
+        if rol in usuario.roles:
+            return True
+        return False
+
     @commands.Cog.listener()
     async def on_ready(self):
         print("BotJack iniciado correctamente.")
@@ -44,30 +58,11 @@ class BotJack(commands.Cog):
             await ctx.send(f"No se pudo sincronizar. Error: {e}")
 
     @commands.command()
-    async def hola(self, ctx):
-        await ctx.send("Hola! Soy Jack, Empleado del Yellow Jack. ¿En qué puedo ayudarte?")
-
-    @commands.command()
-    async def despedida(self, ctx):
-        await ctx.send("¡Hasta luego! Vuelve pronto.")
-
-    @commands.command()
     async def limpiar(self, ctx, cantidad: int):
-        await ctx.channel.purge(limit=cantidad)
-
-    @commands.command()
-    async def info(self, ctx):
-        embed = discord.Embed(title="Información", description="Soy Jack, el bot del bar. Estoy aquí para ayudarte.", color=discord.Color.gold())
-        embed.set_footer(text="¡Gracias por usar mis servicios!")
-        await ctx.send(embed=embed)
-
-    @commands.command()
-    async def link(self, ctx):
-        await ctx.send("https://discord.gg/j6sZ7mQh")
-
-    @commands.command()
-    async def server(self, ctx):
-        await ctx.send("https://discord.gg/y8tMBe57")
+        if await self.autenticar_admin(ctx.author):
+            await ctx.channel.purge(limit=cantidad)
+        else:
+            await ctx.send("No tienes permisos para usar este comando.")
 
     @commands.Cog.listener()
     async def on_message(self, message):
@@ -176,37 +171,38 @@ class BotJack(commands.Cog):
                 await message.channel.send(f"No puedo responder ahora mismo. Lo siento. Motivo: {e}")
                 print(f"Error en respuesta: {e}")
 
-    @app_commands.command(
-            name="rventa", 
-            description="Completa un cuestionario."
-            )
+    @app_commands.command(name="rventa", description="Registra una venta nueva.")
     async def registrar(self, interaction: Interaction):
-        view = VentaView()
-        await interaction.response.send_message(f"¡Bienvenido al Yellow Jack! Por favor, completa tu venta {interaction.user.mention}, favor de hacer 1 venta a la vez!.", view=view)
+        if await self.autenticar_empleado(interaction.user):
+            view = VentaView()
+            await interaction.response.send_message(f"¡Bienvenido al Yellow Jack! Por favor, completa tu venta {interaction.user.mention}, favor de hacer 1 venta a la vez!.", view=view)
+        else:
+            await interaction.response.send_message("No tienes permisos para usar este comando.", ephemeral=True)
 
-    @app_commands.command(
-            name="fichaje",
-            description="Registra tu fichaje."
-            )
+    @app_commands.command(name="fichaje", description="Registra tu fichaje.")
     async def fichaje(self, interaction: Interaction):
-        view = FichajeView()
-        await interaction.response.send_message("¡Bienvenido al Yellow Jack! Por favor, registra tu fichaje.", view=view)
+        if await self.autenticar_admin(interaction.user):
+            view = FichajeView()
+            await interaction.response.send_message("¡Bienvenido al Yellow Jack! Por favor, registra tu fichaje.", view=view)
+        else:
+            await interaction.response.send_message("No tienes permisos para usar este comando.", ephemeral=True)
 
     @commands.Cog.listener()
     async def on_member_join(self, member):
         canal = discord.utils.get(member.guild.channels, id=1321720936000655457)
-        embed = discord.Embed(title="Bienvenid@!", description=f"Hola! {member.mention} Bienvenido al Yellow Jack, contigo somos {len(member.guild.members)} ¡Esperamos que te disfrutes el servicio en {member.guild.name}! ★", color=discord.Color.green())
+        embed = discord.Embed(title="Bienvenid@!", description=f"Hola! {member.mention} Bienvenido al Yellow Jack, contigo somos {len(member.guild.members)} ¡Esperamos que te disfrutes el servicio en {member.guild.name}! ★\nSi tienes alguna duda puedes preguntarme a mi!", color=discord.Color.green())
         embed.set_image(url="https://i.giphy.com/media/v1.Y2lkPTc5MGI3NjExb3V0ODkwcWpwZGQ1ZzIxZjA4NHQzemR4Y3VqcGQ2MHQwdmhwcTNsaCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9dg/km7QNaRa2LW4FxeWDW/giphy.gif")
         print(f"Nuevo miembro: {member.name}")
         await canal.send(embed=embed)
         await member.add_roles(self.rol_bienvenida)
 
-
     @discord.app_commands.command(name="embed", description="Genera un embed personalizado.")
     async def embed(self, ctx: discord.Interaction, title: str, descripcion: str):
+        if not await self.autenticar_admin(ctx.author):
+            await ctx.response.send_message("No tienes permisos para usar este comando.", ephemeral=True)
+            return
 
         descripcion_con_saltos = descripcion.replace("\\n", "\n")
-
         embed = discord.Embed(title=title, description=descripcion_con_saltos, color=discord.Color.gold())
         await ctx.response.send_message("Embed generado correctamente.", ephemeral=True)
         await ctx.channel.send(embed=embed)
