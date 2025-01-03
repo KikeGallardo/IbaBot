@@ -39,15 +39,16 @@ class BotJack(commands.Cog):
     @commands.Cog.listener()
     async def on_ready(self):
         print("BotJack iniciado correctamente.")
-        self.rol_bienvenida = discord.utils.get(self.bot.guilds[0].roles, id=1321723949540839474)
-        await self.bot.change_presence(activity=discord.Activity(name="Atendiendo el Bar", url="https://discord.gg/j6sZ7mQh", type=discord.ActivityType.competing, details="Acompañame!"))
-        self.canalVentas = discord.utils.get(self.bot.guilds[0].channels, id=1321720936529006659)
-
         servidor = discord.utils.get(self.bot.guilds, id=1321720935992135680)
+        self.rol_bienvenida = discord.utils.get(servidor.roles, id=1321720935992135686)
+        await self.bot.change_presence(activity=discord.Activity(name="Atendiendo el Bar", url="https://discord.gg/j6sZ7mQh", type=discord.ActivityType.streaming, details="Acompañame!"))
+        self.canalVentas = discord.utils.get(servidor.channels, id=1321720936529006659)
         fichasC = discord.utils.get(servidor.channels, id=1321720936529006658)
-        await fichasC.purge()
-        view = FichajeView()
-        await fichasC.send("Bienvenido.", view=view)
+
+        self.bot.add_view(FichajeView())
+        self.bot.add_view(BotonesVenta())
+        self.bot.add_view(BotonAusencia())
+        self.bot.add_view(botonDetalles())
         
     @commands.command()
     async def sync(self, ctx):
@@ -171,19 +172,28 @@ class BotJack(commands.Cog):
                 await message.channel.send(f"No puedo responder ahora mismo. Lo siento. Motivo: {e}")
                 print(f"Error en respuesta: {e}")
 
-    @app_commands.command(name="rventa", description="Registra una venta nueva.")
-    async def registrar(self, interaction: Interaction):
-        if await self.autenticar_empleado(interaction.user):
-            view = VentaView()
-            await interaction.response.send_message(f"¡Bienvenido al Yellow Jack! Por favor, completa tu venta {interaction.user.mention}, favor de hacer 1 venta a la vez!.", view=view)
-        else:
-            await interaction.response.send_message("No tienes permisos para usar este comando.", ephemeral=True)
 
     @app_commands.command(name="fichaje", description="Registra tu fichaje.")
     async def fichaje(self, interaction: Interaction):
         if await self.autenticar_admin(interaction.user):
             view = FichajeView()
             await interaction.response.send_message("¡Bienvenido al Yellow Jack! Por favor, registra tu fichaje.", view=view)
+        else:
+            await interaction.response.send_message("No tienes permisos para usar este comando.", ephemeral=True)
+
+    @app_commands.command(name="ventas", description="Finaliza tu fichaje.")
+    async def ventas(self, interaction: Interaction):
+        if await self.autenticar_admin(interaction.user):
+            vistaVenta = BotonesVenta()
+            await interaction.response.send_message("¡Bienvenido al Yellow Jack! Por favor, registra tu venta.", view=vistaVenta)
+        else:
+            await interaction.response.send_message("No tienes permisos para usar este comando.", ephemeral=True)
+
+    @app_commands.command(name="ausencia", description="Marcar ausencia.")
+    async def ausencia(self, interaction: Interaction):
+        if await self.autenticar_admin(interaction.user):
+            boton = BotonAusencia()
+            await interaction.response.send_message("Registra tu ausencia.", view=boton)
         else:
             await interaction.response.send_message("No tienes permisos para usar este comando.", ephemeral=True)
 

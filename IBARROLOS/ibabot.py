@@ -853,7 +853,13 @@ class BotIba(commands.Cog):
                 if "Error al obtener respuesta" in respuesta_texto:
                     await message.channel.send("No puedo responder ahora mismo. Lo siento... Error: " + respuesta_texto)
                 else:
-                   await message.channel.send(f"{respuesta_texto}\n-# Respuesta a: {usuario.mention}")
+                    if len(respuesta_texto) > 2000:
+                        max_length = 2000
+                        for i in range(0, len(respuesta_texto), max_length):
+                            parte = respuesta_texto[i:i + max_length]
+                            await message.channel.send(parte)
+                    elif len(respuesta_texto) < 2000:
+                        await message.channel.send(respuesta_texto)
             except Exception as e:
                 await message.channel.send(f"No puedo responder ahora mismo. Lo siento. Motivo: {e}")
                 print(f"Error en respuesta: {e}")
