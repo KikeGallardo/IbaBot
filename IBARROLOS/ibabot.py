@@ -13,12 +13,12 @@ from PIL import Image
 import base64
 import requests
 
+message_ids_esperados = []
 class BotIba(commands.Cog):
     def __init__(self, bot, token, gemini_token):
         self.bot = bot
         self.token = token
         self.gemini_token = gemini_token
-        self.message_ids_esperados = []
         self.canalesPermitidos = []
         self.channel_context = {}  
         self.max_context_messages = 3
@@ -26,8 +26,6 @@ class BotIba(commands.Cog):
         # Configura la API de GenAI
         genai.configure(api_key=self.gemini_token)
 
-        # Cargar datos
-        self.cargarDatos()
         
 
     @commands.Cog.listener()
@@ -36,9 +34,11 @@ class BotIba(commands.Cog):
         await self.bot.change_presence(activity=discord.Activity(name="Jugando Valorant", url="https://discord.gg/vy8cSX6Wx2", type=discord.ActivityType.competing, details="Acompañame!"))
 
         self.cleanup_empty_channels.start()
+
+        # Cargar datos
+        await self.cargarDatos()
         
-    async def cargarDatos(asd):
-        global message_ids_esperados 
+    async def cargarDatos(self):
         try:
             with open("datosGuardados.txt", "r") as file:
                 for line in file:
@@ -664,6 +664,7 @@ class BotIba(commands.Cog):
 
                 if rol is not None:
                     await member.add_roles(rol)
+                    print(f"Rol {rol.name} asignado a {member.name}")
                 else:
                     print(f"No se encontró ningún rol con el ID {rolAsignado}")
                     
