@@ -88,13 +88,12 @@ class BotIba(commands.Cog):
 
         try:
             nuevas_ids = []
-            color = int(color, 16)
             
             descripcion_con_saltos = mensaje.replace("\\n", "\n")
-            if titulo:
-                embed = discord.Embed(title=titulo, description=mensaje, color=color)
-            else:
-                embed = discord.Embed(description=mensaje, color=color)
+            try:
+                embed = discord.Embed(title=titulo, description=descripcion_con_saltos, color=int(color, 16))
+            except:
+                embed = discord.Embed(description=descripcion_con_saltos, color=int(color, 16))
                 
             message = await Interaction.channel.send(embed=embed)
             message_id = f"{message.id}"
