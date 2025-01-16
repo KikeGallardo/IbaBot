@@ -221,11 +221,11 @@ class BotIba(commands.Cog):
         name="link",
         description="Envía un link",
     )
-    async def enviar_link(self, interaccion: Interaction, link: str):
+    async def enviar_link(self, Interaction: Interaction, link: str):
         try:
-            await interaccion.response.send_message(link)
+            await Interaction.response.send_message(link)
         except Exception as e:
-            await interaccion.followup.send(content=f"Error al enviar el link: {e}")
+            await Interaction.followup.send(content=f"Error al enviar el link: {e}")
         
     @app_commands.command(
         name="msg",
