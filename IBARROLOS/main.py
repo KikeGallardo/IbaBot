@@ -20,7 +20,7 @@ intents.guilds = True
 intents.members = True 
 intents.reactions = True 
 
-botiba = commands.Bot(command_prefix='/', intents=intents)
+botiba = commands.Bot(command_prefix='-', intents=intents)
 botJack = commands.Bot(command_prefix='/', intents=intents)
 
 async def run_bots():

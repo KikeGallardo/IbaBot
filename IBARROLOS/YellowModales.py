@@ -30,7 +30,6 @@ class FichajeView(discord.ui.View):
     # Botón de registro
     @discord.ui.button(label="Registrar Fichaje", style=discord.ButtonStyle.green, custom_id="fichajeinicialbuttonID")
     async def fichajeinicial(self, interaction: discord.Interaction, button: discord.ui.Button):
-
         try:
             rol_servicio = discord.utils.get(interaction.guild.roles, id=1324667686856425524)
 

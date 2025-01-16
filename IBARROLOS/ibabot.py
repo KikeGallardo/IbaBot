@@ -12,6 +12,7 @@ import datetime
 from PIL import Image
 import base64
 import requests
+from IbaModales import *
 
 message_ids_esperados = []
 class BotIba(commands.Cog):
@@ -22,6 +23,7 @@ class BotIba(commands.Cog):
         self.canalesPermitidos = []
         self.channel_context = {}  
         self.max_context_messages = 3
+        self.iaActivada = True
 
         # Configura la API de GenAI
         genai.configure(api_key=self.gemini_token)
@@ -48,7 +50,82 @@ class BotIba(commands.Cog):
         except Exception as e:
             print(f"Error al cargar los datos guardados: {e}")
 
-    async def refrescarDatos(nuevosDatos):
+    async def verificarMensajeKike(self, messagescrap: discord.Message):
+        message = messagescrap.content.replace("<@1155960514132856853>", "")
+        message = message.strip()
+        try:
+
+            objetivo = messagescrap.mentions[1]
+            canal = objetivo.voice.channel
+            message = message.replace(objetivo.mention, "")
+        except:
+            objetivo = None
+            canal = None
+
+        print(f"{message}")
+        if "borra la conversación" == message:
+            canal_id = messagescrap.channel.id
+            await messagescrap.reply("Historial de conversación borrado.")
+            if canal_id in self.channel_context:
+                self.channel_context[canal_id] = []
+                return True
+        if "desactivate" == message:
+            self.iaActivada = False
+            await messagescrap.reply("IA desactivada.")
+            return True
+        if "activate" == message:
+            self.iaActivada = True
+            await messagescrap.reply("IA activada.")
+            return True
+        if "mutea a todos" == message:
+            if not await self.verificarCanalDeVoz(messagescrap):
+                await messagescrap.reply("No estás en un canal de voz.", mention_author=False)
+                return True
+            await messagescrap.reply("Todos los miembros muteados.", mention_author=False)
+            for member in messagescrap.channel.members:
+                await member.edit(mute=True)
+            return True
+        if "desmutea a todos" == message:
+            if not await self.verificarCanalDeVoz(messagescrap):
+                await messagescrap.reply("No estás en un canal de voz.", mention_author=False)
+                return True
+            await messagescrap.reply("Todos los miembros desmuteados.", mention_author=False)
+            for member in messagescrap.channel.members:
+                await member.edit(mute=False)
+            return True
+        if "mutea a" in message:
+            if not await self.verificarCanalDeVoz(messagescrap):
+                await messagescrap.reply("No estás en un canal de voz.", mention_author=False)
+                return True
+            await objetivo.edit(mute=True)
+            await messagescrap.reply(f"{member.mention} muteado.", mention_author=False)
+            return True
+        if "mutea el canal de " == message:
+            if canal is None:
+                await messagescrap.reply(f"{objetivo.mention} no está en un canal de voz.", mention_author=False)
+                return True
+            await messagescrap.reply(f"Canal de {objetivo.mention} muteado.", mention_author=False)
+            for member in canal.members:
+                await member.edit(mute=True)
+            return True
+        if "desmutea el canal de " == message:
+            if canal is None:
+                await messagescrap.reply(f"{objetivo.mention} no está en un canal de voz.", mention_author=False)
+                return True
+            await messagescrap.reply(f"Canal de {objetivo.mention} desmuteado.", mention_author=False)
+            for member in canal.members:
+                await member.edit(mute=False)
+            return True
+    
+    async def verificarCanalDeVoz(self, messagescrap: discord.Message):
+        if messagescrap.author.voice is not None:
+            if messagescrap.author.voice.channel is not None:
+                if messagescrap.author.voice.channel:
+                    return True
+        return False
+            
+
+    async def refrescarDatos(self, nuevosDatos):
         try:
             with open("datosGuardados.txt", "a") as file:
                 for message_id in nuevosDatos:
@@ -65,7 +142,8 @@ class BotIba(commands.Cog):
         if interaccion in usuarios_permitidos:
             return True
         return False
-        
+    
+    @commands.command()
     async def sync(self, ctx):
         print("Sincronizando...")
         if ctx.author.id == 831964731182678056:
@@ -96,10 +174,9 @@ class BotIba(commands.Cog):
                 embed = discord.Embed(description=descripcion_con_saltos, color=int(color, 16))
                 
             message = await Interaction.channel.send(embed=embed)
-            message_id = f"{message.id}"
             
             await message.add_reaction("✅")
-            nuevas_ids.append(message_id)
+            nuevas_ids.append(message.id)
             await self.refrescarDatos(nuevas_ids)
                 
             await Interaction.followup.send(content="Botón con reacción creado correctamente.", ephemeral=True)
@@ -613,8 +690,38 @@ class BotIba(commands.Cog):
         except:
             await Interaction.followup.send("Error al clonar la categoría.")
 
+    @app_commands.command(
+        name="amongus",
+        description="Comando para botonera de amongus",
+    )
+    async def amongus(self, interaction: Interaction):
+        if not self.tiene_rol_permiso(interaction.user.id):
+            await interaction.channel.send("Acceso denegado.")
+            return
+        
+        print(f"Creando mensaje de Among Us...")
+        view = AmongUs()
+        await interaction.response.send_message("Botonera de Among Us", view=view)
+        view.message = await interaction.original_response()
+    
+    @app_commands.command(
+        name="quitar_rol_a_miembro",
+        description="Menciona un canal",
+    )
+    async def quitar_rol_a_miembro(self, Interaction: Interaction, miembro: discord.Member, rol: discord.Role):
+        if not self.tiene_rol_permiso(Interaction.user.id):
+            await Interaction.response.send_message("Acceso denegado.")
+            return
+        
+        await Interaction.response.defer(thinking=True, ephemeral=True)
+        await miembro.remove_roles(rol)
+        
+        await asyncio.sleep(5)
+        await Interaction.followup.send(f"Rol {rol.name} eliminado de {miembro.mention} correctamente.", ephemeral=True)
+
+
     @commands.command()
-    async def tag(ctx, id: str):
+    async def tag(self, ctx, id: str):
         try:
             await ctx.send(f"Hola. El canal solicitado es: <#{id}>")
             await ctx.message.delete()
@@ -638,6 +745,7 @@ class BotIba(commands.Cog):
         except:
             print(f"No se pudo enviar el mensaje a {member.mention}.")
             await ctx.send(f"No se pudo enviar el mensaje a {member.mention}.")
+    
 
     @commands.Cog.listener()
     async def on_raw_reaction_add(self, payload):
@@ -663,6 +771,8 @@ class BotIba(commands.Cog):
                 rol = discord.utils.get(member.guild.roles, id=rolAsignado)
 
                 if rol is not None:
+                    if rol in member.roles:
+                        print(f"El usuario {member.name} ya tiene el rol {rol.name}")
                     await member.add_roles(rol)
                     print(f"Rol {rol.name} asignado a {member.name}")
                 else:
@@ -758,112 +868,115 @@ class BotIba(commands.Cog):
             if message.author.id != 831964731182678056:
                 await administrador.send(f"Mensaje recibido de {message.author.mention}: {message.content}. Hora: {message.created_at}")
         
-        await self.bot.process_commands(message)
         
         if self.bot.user.mentioned_in(message):
+            if message.author.id == 831964731182678056 or message.author.id == 463415866193739787 or message.author.id == 350948213668315137:
+                if await self.verificarMensajeKike(message):
+                    return
             if message.mention_everyone:
                 return
             if message.author.bot:
                 return
-            pregunta = message.content.replace(f"<@{self.bot.user.id}>", "").strip()
-            model = genai.GenerativeModel('gemini-1.5-pro')
-            usuario = message.author
-            canal_id = message.channel.id
+            if self.iaActivada:
+                pregunta = message.content.replace(f"<@{self.bot.user.id}>", "").strip()
+                model = genai.GenerativeModel('gemini-1.5-pro')
+                usuario = message.author
+                canal_id = message.channel.id
+                
+                # Obtener el historial de conversación del canal
+                if canal_id not in self.channel_context:
+                    self.channel_context[canal_id] = []
+                conversation_history = self.channel_context[canal_id]
+                
+                # Agregar el nuevo mensaje al historial
+                conversation_history.append({"author": usuario.name, "text": pregunta})
+                # Limitar el tamaño del historial
+                if len(conversation_history) > self.max_context_messages:
+                    conversation_history = conversation_history[-self.max_context_messages:]
+                self.channel_context[canal_id] = conversation_history
             
-            # Obtener el historial de conversación del canal
-            if canal_id not in self.channel_context:
-                self.channel_context[canal_id] = []
-            conversation_history = self.channel_context[canal_id]
-            
-            # Agregar el nuevo mensaje al historial
-            conversation_history.append({"author": usuario.name, "text": pregunta})
-            # Limitar el tamaño del historial
-            if len(conversation_history) > self.max_context_messages:
-                conversation_history = conversation_history[-self.max_context_messages:]
-            self.channel_context[canal_id] = conversation_history
-           
-            content_parts = []
+                content_parts = []
 
-            # Manejar archivos adjuntos
-            for attachment in message.attachments:
-                try:
-                    # Descarga el archivo
-                    response = requests.get(attachment.url)
-                    response.raise_for_status()
-                    file_bytes = response.content
-                    
-                    # Detecta el tipo de archivo
-                    if attachment.content_type.startswith('image'):
-                        content_parts.append({
-                        "mime_type": attachment.content_type,
-                        "data": file_bytes
-                        })
-                    elif attachment.content_type.startswith('video'):
-                        content_parts.append({
-                            "mime_type": attachment.content_type,
-                            "data": file_bytes
-                        })
-                    elif attachment.content_type.startswith('audio'):
-                        content_parts.append({
-                            "mime_type": attachment.content_type,
-                            "data": file_bytes
-                        })
-                    else:
-                      await message.channel.send(f"No puedo procesar archivos con este formato: {attachment.content_type}")
-                except requests.exceptions.RequestException as e:
-                    await message.channel.send(f"Error al descargar el archivo adjunto: {e}")
-            
-             # Agregar el texto del prompt con el historial, si no hay texto, se envia un espacio
-            if conversation_history:
-               formatted_history = "\n".join([f"{msg['author']}: {msg['text']}" for msg in conversation_history])
-               content_parts.append(f"Historial de conversación:\n{formatted_history}\nUsuario: {pregunta}")
-            else:
-              content_parts.append(pregunta)
-           
-            try:
-                response = model.generate_content(content_parts)
-
-                if response.parts:
-                    image_part = None
-                    for part in response.parts:
-                        if hasattr(part, 'mime_type') and part.mime_type.startswith('image/'):
-                            image_part = part
-                            break
-                    
-                    if image_part:
-                        image_bytes = image_part.data
+                # Manejar archivos adjuntos
+                for attachment in message.attachments:
+                    try:
+                        # Descarga el archivo
+                        response = requests.get(attachment.url)
+                        response.raise_for_status()
+                        file_bytes = response.content
                         
-                        # Enviar imagen
-                        image = Image.open(io.BytesIO(image_bytes))
-                        with io.BytesIO() as image_binary:
-                            image.save(image_binary, 'png')
-                            image_binary.seek(0)
-                            await message.channel.send(file=discord.File(fp=image_binary, filename='generated_image.png'))
-                        await message.channel.send(f"-# Respuesta a: {usuario.mention}")
-                        return
+                        # Detecta el tipo de archivo
+                        if attachment.content_type.startswith('image'):
+                            content_parts.append({
+                            "mime_type": attachment.content_type,
+                            "data": file_bytes
+                            })
+                        elif attachment.content_type.startswith('video'):
+                            content_parts.append({
+                                "mime_type": attachment.content_type,
+                                "data": file_bytes
+                            })
+                        elif attachment.content_type.startswith('audio'):
+                            content_parts.append({
+                                "mime_type": attachment.content_type,
+                                "data": file_bytes
+                            })
+                        else:
+                            await message.channel.send(f"No puedo procesar archivos con este formato: {attachment.content_type}")
+                    except requests.exceptions.RequestException as e:
+                        await message.channel.send(f"Error al descargar el archivo adjunto: {e}")
                 
-                # Si no hay imagen en la respuesta o hubo algún error
-                respuesta_texto = ""
-                for part in response.parts:
-                   if hasattr(part, 'text'):
-                      respuesta_texto += part.text
-                if not respuesta_texto :
-                  respuesta_texto = "Respuesta vacía de Gemini."
-
-                if "Error al obtener respuesta" in respuesta_texto:
-                    await message.channel.send("No puedo responder ahora mismo. Lo siento... Error: " + respuesta_texto)
+                # Agregar el texto del prompt con el historial, si no hay texto, se envia un espacio
+                if conversation_history:
+                    formatted_history = "\n".join([f"{msg['author']}: {msg['text']}" for msg in conversation_history])
+                    content_parts.append(f"Historial de conversación:\n{formatted_history}\nUsuario: {pregunta}")
                 else:
-                    if len(respuesta_texto) > 2000:
-                        max_length = 2000
-                        for i in range(0, len(respuesta_texto), max_length):
-                            parte = respuesta_texto[i:i + max_length]
-                            await message.channel.send(parte)
-                    elif len(respuesta_texto) < 2000:
-                        await message.channel.send(respuesta_texto)
-            except Exception as e:
-                await message.channel.send(f"No puedo responder ahora mismo. Lo siento. Motivo: {e}")
-                print(f"Error en respuesta: {e}")
-                
+                    content_parts.append(pregunta)
+            
+                try:
+                    response = model.generate_content(content_parts)
+
+                    if response.parts:
+                        image_part = None
+                        for part in response.parts:
+                            if hasattr(part, 'mime_type') and part.mime_type.startswith('image/'):
+                                image_part = part
+                                break
+                        
+                        if image_part:
+                            image_bytes = image_part.data
+                            
+                            # Enviar imagen
+                            image = Image.open(io.BytesIO(image_bytes))
+                            with io.BytesIO() as image_binary:
+                                image.save(image_binary, 'png')
+                                image_binary.seek(0)
+                                await message.channel.send(file=discord.File(fp=image_binary, filename='generated_image.png'))
+                            await message.channel.send(f"-# Respuesta a: {usuario.mention}")
+                            return
+                    
+                    # Si no hay imagen en la respuesta o hubo algún error
+                    respuesta_texto = ""
+                    for part in response.parts:
+                        if hasattr(part, 'text'):
+                            respuesta_texto += part.text
+                        if not respuesta_texto :
+                            respuesta_texto = "Respuesta vacía de Gemini."
+
+                    if "Error al obtener respuesta" in respuesta_texto:
+                        await message.channel.send("No puedo responder ahora mismo. Lo siento... Error: " + respuesta_texto)
+                    else:
+                        if len(respuesta_texto) > 2000:
+                            max_length = 2000
+                            for i in range(0, len(respuesta_texto), max_length):
+                                parte = respuesta_texto[i:i + max_length]
+                                await message.channel.send(parte)
+                        elif len(respuesta_texto) < 2000:
+                            await message.channel.send(respuesta_texto)
+                except Exception as e:
+                    await message.channel.send(f"No puedo responder ahora mismo. Lo siento. Motivo: {e}")
+                    print(f"Error en respuesta: {e}")
+                    
         if message.channel.id == 1242862376613576855:
             try:
                 sugerencia = discord.Embed(title=f"Nueva sugerencia de: {message.author.name}", description=f">>> {message.content}", color=discord.Color.green())
@@ -878,6 +991,7 @@ class BotIba(commands.Cog):
                 await message.delete()
             except Exception as e:
                 await message.channel.send(f"Tuve un problema al enviar la sugerencia... Error: {e}") 
+        await self.bot.process_commands(message)
 
     @commands.Cog.listener()
     async def on_delete(self, message):

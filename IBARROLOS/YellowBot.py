@@ -6,7 +6,7 @@ from PIL import Image
 import io
 import base64
 import requests
-from modalTest import *
+from YellowModales import *
 
 # Crear el segundo bot
 class BotJack(commands.Cog):
