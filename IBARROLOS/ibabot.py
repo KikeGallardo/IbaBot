@@ -719,7 +719,6 @@ class BotIba(commands.Cog):
         await asyncio.sleep(5)
         await Interaction.followup.send(f"Rol {rol.name} eliminado de {miembro.mention} correctamente.", ephemeral=True)
 
-
     @commands.command()
     async def tag(self, ctx, id: str):
         try:
@@ -750,6 +749,14 @@ class BotIba(commands.Cog):
     @commands.Cog.listener()
     async def on_raw_reaction_add(self, payload):
         # Comprobar si la reacción añadida es el emoji que estás buscando
+        channel = self.bot.get_channel(payload.channel_id)
+        if channel and channel.id == 1331915712318672896:
+            message = await channel.fetch_message(payload.message_id)
+            if message.author.id == 698790817925431418:
+                canalRegistro = discord.utils.get(channel.guild.channels, id=1332219019335569408)
+                fechayhora = time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(int(time.time())))
+                await canalRegistro.send(f"Reacción añadida por {payload.member.mention} en el mensaje {message.jump_url}\nFecha: {fechayhora}.")
+
         if str(payload.emoji) == "✅":
             # Obtener el canal donde está el mensaje
             channel = self.bot.get_channel(payload.channel_id)
