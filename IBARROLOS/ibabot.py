@@ -786,7 +786,7 @@ class BotIba(commands.Cog):
                     print(f"No se encontró ningún rol con el ID {rolAsignado}")
                     
     @commands.Cog.listener()
-    async def on_voice_state_update(member, after):
+    async def on_voice_state_update(self, member, before, after):
         temporal = 1233664781588758550
         
         CategoriaEquipos = 1305690921261862942

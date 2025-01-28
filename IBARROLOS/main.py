@@ -19,6 +19,7 @@ intents.message_content = True
 intents.guilds = True 
 intents.members = True 
 intents.reactions = True 
+intents.voice_states = True
 
 botiba = commands.Bot(command_prefix='-', intents=intents)
 botJack = commands.Bot(command_prefix='/', intents=intents)
