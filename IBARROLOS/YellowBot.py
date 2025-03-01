@@ -41,7 +41,7 @@ class BotJack(commands.Cog):
         print("BotJack iniciado correctamente.")
         servidor = discord.utils.get(self.bot.guilds, id=1321720935992135680)
         self.rol_bienvenida = discord.utils.get(servidor.roles, id=1321720935992135686)
-        await self.bot.change_presence(activity=discord.Activity(name="Atendiendo el Bar", url="https://discord.gg/j6sZ7mQh", type=discord.ActivityType.streaming, details="Acompañame!"))
+        await self.bot.change_presence(activity=discord.Activity(name="Actividades de la empresa", type=discord.ActivityType.watching, details="Acompañame!"))
         self.canalVentas = discord.utils.get(servidor.channels, id=1321720936529006659)
         fichasC = discord.utils.get(servidor.channels, id=1321720936529006658)
 
@@ -173,11 +173,11 @@ class BotJack(commands.Cog):
                 print(f"Error en respuesta: {e}")
 
 
-    @app_commands.command(name="fichaje", description="Registra tu fichaje.")
+    @app_commands.command(name="tickets", description="abre un ticket.")
     async def fichaje(self, interaction: Interaction):
         if await self.autenticar_admin(interaction.user):
-            view = FichajeView()
-            await interaction.response.send_message("¡Bienvenido al Yellow Jack! Por favor, registra tu fichaje.", view=view)
+            view = ticketView()
+            await interaction.response.send_message("¡Bienvenido! Por favor, selecciona el tema.", view=view)
         else:
             await interaction.response.send_message("No tienes permisos para usar este comando.", ephemeral=True)
 

@@ -28,82 +28,38 @@ class FichajeView(discord.ui.View):
         super().__init__(timeout=None)
 
     # Botón de registro
-    @discord.ui.button(label="Registrar Fichaje", style=discord.ButtonStyle.green, custom_id="fichajeinicialbuttonID")
+    @discord.ui.button(label="Nuevo Ticket", style=discord.ButtonStyle.green, custom_id="ticketinicialbuttonID")
     async def fichajeinicial(self, interaction: discord.Interaction, button: discord.ui.Button):
         try:
-            rol_servicio = discord.utils.get(interaction.guild.roles, id=1324667686856425524)
+            categoriaTickets = discord.utils.get(interaction.guild.categories, id=1345293557942063135)
 
-            # Verificar si el usuario tiene el rol de servicio
-            if rol_servicio in interaction.user.roles:
-                await interaction.response.send_message("No puedes iniciar servicio si ya estás en servicio.", ephemeral=True)
-                return
-
-            await interaction.response.send_message("Registrando fichaje...", ephemeral=True)
+            await interaction.response.send_message("Abriendo ticket...", ephemeral=True)
             usuario = interaction.user
             hora_fichaje_discord = int(time.time())
-            canal_log = discord.utils.get(interaction.guild.channels, id=1322849351285997578)
-            hora_fichaje = time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(hora_fichaje_discord))
 
-            # Obtener la hoja de cálculo y registrar los datos
-            sheet = get_worksheet('Fichaje Yellow Jack')
-            sheet.append_row([usuario.name, hora_fichaje, "INICIADO",])
+            ticket = await interaction.guild.create_text_channel(name=f"ticket-{usuario.name}", category=categoriaTickets)
+            await ticket.send(f"Ticket creado por: {usuario.mention}.\nHora de creación: <t:{hora_fichaje_discord}:f>.\n\nPor favor, espera a que se te atienda.")
 
-            # Enviar mensaje de confirmación
-            mensajeURL = [msg async for msg in canal_log.history(limit=1)]
-            await interaction.edit_original_response(content=f"{usuario.mention} ha sido registrado con éxito a las <t:{hora_fichaje_discord}:f>.\n# [CLICK AQUÍ]({mensajeURL[0].jump_url})")
-
-            await usuario.add_roles(rol_servicio)
+            await interaction.edit_original_response(content=f"{usuario.mention} ha sido registrado con éxito a las <t:{hora_fichaje_discord}:f>.\n# [CLICK AQUÍ]({interaction.channel.mention})")
+            
             # Verificar si el canal de log está disponible
-            if canal_log:
-
-                embed = discord.Embed(
-                    title="Fichaje Iniciado",
-                    description=f"Usuario: {usuario.mention}\nHora: <t:{hora_fichaje_discord}:f>.\n\n"
-                )
-                await canal_log.send(content=f"-# {interaction.user.mention}",embed=embed)
-            else:
-                print("Canal de log no encontrado.")
         except Exception as e:
             await interaction.followup.send(f"Error al registrar el fichaje: {e}", ephemeral=True)
             traceback.print_exception(type(e), e, e.__traceback__)
 
-    @discord.ui.button(label="Finalizar Fichaje", style=discord.ButtonStyle.red, custom_id="fichajefinalbuttonID")
+class ticketView(discord.ui.View):
+    def __init__(self):
+        super().__init__(timeout=None)
+
+    # Botón de cerrar
+    @discord.ui.button(label="Cerrar Ticket", style=discord.ButtonStyle.red, custom_id="ticketfinalbuttonID")
     async def fichajefinal(self, interaction: discord.Interaction, button: discord.ui.Button):
         try:
-            rol_servicio = discord.utils.get(interaction.guild.roles, id=1324667686856425524)
-
-            # Verificar si el usuario tiene el rol de servicio
-            if rol_servicio not in interaction.user.roles:
-                await interaction.response.send_message("No puedes finalizar servicio si no estás en servicio.", ephemeral=True)
-                return
-
-            await interaction.response.send_message("Finalizando fichaje...", ephemeral=True)
-            usuario = interaction.user
-            hora_fichaje_cerrado_discord = int(time.time())
-            canal_log = discord.utils.get(interaction.guild.channels, id=1322849351285997578)
-            hora_fichaje_cerrado = time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(hora_fichaje_cerrado_discord))
-
-            # Obtener la hoja de cálculo y registrar los datos
-            sheet = get_worksheet('Fichaje Yellow Jack')
-            sheet.append_row([usuario.name, hora_fichaje_cerrado, "FINALIZADO",])
-
-            # Enviar mensaje de confirmación
-            mensajeURL = [msg async for msg in canal_log.history(limit=1)]
-            await interaction.edit_original_response(content=f"{usuario.mention} ha finalizado su servicio a las <t:{hora_fichaje_cerrado_discord}:f>.\n# [CLICK AQUÍ]({mensajeURL[0].jump_url})")
-
-            await usuario.remove_roles(rol_servicio)
-            # Verificar si el canal de log está disponible
-            if canal_log:
-                embed = discord.Embed(
-                    title="Fichaje Finalizado",
-                    description=f"Usuario: {usuario.mention}\nHora: <t:{hora_fichaje_cerrado_discord}:f>.\n\n"
-                )
-                await canal_log.send(content=f"-# {interaction.user.mention}",embed=embed)
-
-            else:
-                print("Canal de log no encontrado.")
+            await interaction.response.send_message("Cerrando ticket...", ephemeral=True)
+            await interaction.channel.delete()
+            await interaction.edit_original_response(content="Ticket cerrado con éxito.")
         except Exception as e:
-            await interaction.followup.send(f"Error al finalizar el fichaje: {e}", ephemeral=True)
+            await interaction.followup.send(f"Error al cerrar el ticket: {e}", ephemeral=True)
             traceback.print_exception(type(e), e, e.__traceback__)
 
 class BotonesVenta(discord.ui.View):
