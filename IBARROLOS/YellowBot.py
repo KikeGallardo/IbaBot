@@ -6,7 +6,6 @@ from PIL import Image
 import io
 import base64
 import requests
-import yt_dlp as youtube_dl
 from YellowModales import *
 
 # Crear el segundo bot
