@@ -174,7 +174,7 @@ class BotJack(commands.Cog):
 
 
     @app_commands.command(name="tickets", description="abre un ticket.")
-    async def fichaje(self, interaction: Interaction):
+    async def tickets(self, interaction: Interaction):
         if await self.autenticar_admin(interaction.user):
             view = ticketView()
             await interaction.response.send_message("¡Bienvenido! Por favor, selecciona el tema.", view=view)
