@@ -24,7 +24,7 @@ class BotJack(commands.Cog):
 
     async def autenticar_admin(self, usuario):
         # Revisa que el usuario tenga cierto rol para poder usar los comandos
-        rol = discord.utils.get(usuario.roles, id=1345268679750844480)
+        rol = discord.utils.get(usuario.roles, id=1345268679717425180)
         if rol in usuario.roles:
             return True
         return False
