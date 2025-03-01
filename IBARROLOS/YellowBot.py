@@ -6,6 +6,7 @@ from PIL import Image
 import io
 import base64
 import requests
+import yt_dlp as youtube_dl
 from YellowModales import *
 
 # Crear el segundo bot
@@ -38,17 +39,18 @@ class BotJack(commands.Cog):
 
     @commands.Cog.listener()
     async def on_ready(self):
-        print("BotJack iniciado correctamente.")
+        print("WolfBot iniciado correctamente.")
         servidor = discord.utils.get(self.bot.guilds, id=1321720935992135680)
         self.rol_bienvenida = discord.utils.get(servidor.roles, id=1321720935992135686)
         await self.bot.change_presence(activity=discord.Activity(name="Actividades de la empresa", type=discord.ActivityType.watching, details="Acompañame!"))
         self.canalVentas = discord.utils.get(servidor.channels, id=1321720936529006659)
         fichasC = discord.utils.get(servidor.channels, id=1321720936529006658)
 
-        self.bot.add_view(FichajeView())
+        self.bot.add_view(NuevoTicket())
         self.bot.add_view(BotonesVenta())
         self.bot.add_view(BotonAusencia())
         self.bot.add_view(botonDetalles())
+        self.bot.add_view(cerrarticket())
         
     @commands.command()
     async def sync(self, ctx):
@@ -176,7 +178,7 @@ class BotJack(commands.Cog):
     @app_commands.command(name="tickets", description="abre un ticket.")
     async def tickets(self, interaction: Interaction):
         if await self.autenticar_admin(interaction.user):
-            view = ticketView()
+            view = NuevoTicket()
             await interaction.response.send_message("¡Bienvenido! Por favor, selecciona el tema.", view=view)
         else:
             await interaction.response.send_message("No tienes permisos para usar este comando.", ephemeral=True)
@@ -206,13 +208,27 @@ class BotJack(commands.Cog):
         await canal.send(embed=embed)
         await member.add_roles(self.rol_bienvenida)
 
-    @discord.app_commands.command(name="embed", description="Genera un embed personalizado.")
-    async def embed(self, ctx: discord.Interaction, title: str, descripcion: str):
-        if not await self.autenticar_admin(ctx.author):
-            await ctx.response.send_message("No tienes permisos para usar este comando.", ephemeral=True)
+    @discord.app_commands.command(name="embed", description="Envia el mensaje al bot que este cree un embed en el canal.")
+    async def embed(self, interaction: discord.Interaction):
+        if not await self.autenticar_admin(interaction.user):
+            await interaction.response.send_message("No tienes permisos para usar este comando.", ephemeral=True)
             return
+        md = await interaction.user.send("¡Bienvenido! Por favor, envíame el titulo del embed, y en otro mensaje el contenido! NO USAR EMOJIS NITRO. SOLO LOS ORIGINALES!")
+        await interaction.response.send_message(f"¡Listo! Revisa tus mensajes privados. {md.jump_url}", ephemeral=True)
+        try:
+            def check(m):
+                return m.author == interaction.user and m.channel == interaction.user.dm_channel
+            titulo = await self.bot.wait_for('message', check=check, timeout=60)
+            await interaction.user.send("¡Listo! Ahora envíame el contenido del embed.")
+            message = await self.bot.wait_for('message', check=check, timeout=60)
+            await interaction.user.send("¡Gracias! Creando embed...")
+            embed = discord.Embed(title=titulo.content,description=message.content, color=discord.Color.green())
+            await interaction.channel.send(embed=embed)
+            await titulo.delete()
+            await message.delete()
+        
+        except asyncio.TimeoutError:
+            await interaction.channel.send("Tiempo de espera agotado. Por favor, intenta de nuevo.")
+        
 
-        descripcion_con_saltos = descripcion.replace("\\n", "\n")
-        embed = discord.Embed(title=title, description=descripcion_con_saltos, color=discord.Color.gold())
-        await ctx.response.send_message("Embed generado correctamente.", ephemeral=True)
-        await ctx.channel.send(embed=embed)
+        
