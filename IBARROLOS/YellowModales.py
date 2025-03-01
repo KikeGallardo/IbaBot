@@ -200,67 +200,6 @@ class cerrarticket(discord.ui.View):
         except Exception as e:
             await interaction.followup.send(f"⚠️ Error al cerrar el ticket: {e}", ephemeral=True)
             traceback.print_exception(type(e), e, e.__traceback__)
-    
-class BotonesVenta(discord.ui.View):
-    def __init__(self):
-        super().__init__(timeout=None)
-
-    @discord.ui.button(label="Registrar Venta", style=discord.ButtonStyle.green, custom_id="registrarventabuttonID")
-    async def registrar_venta(self, interaction: discord.Interaction, button: discord.ui.Button):
-        modal = VentaModal()
-        await interaction.response.send_modal(modal)
-
-class VentaModal(discord.ui.Modal, title="Registrar Venta"):
-    def __init__(self):
-        super().__init__()
-
-        self.nombre_cliente = discord.ui.TextInput(
-            label="Productos vendidos:",
-            placeholder="Productos",
-        )
-        self.add_item(self.nombre_cliente)
-
-        self.direccion_cliente = discord.ui.TextInput(
-            label="Ingresa el total:",
-            placeholder="$0.00",
-        )
-        self.add_item(self.direccion_cliente)
-
-        self.telefono_cliente = discord.ui.TextInput(
-            label="Nombre cliente:",
-            placeholder="Nombre_Apellido",
-        )
-        self.add_item(self.telefono_cliente)
-
-        self.placa_cliente = discord.ui.TextInput(
-            label="Placa en caso de ser burocrata:",
-            placeholder="Placa",
-        )
-        self.add_item(self.placa_cliente)
-
-    async def on_submit(self, interaction: Interaction):
-        canal_ventas = discord.utils.get(interaction.guild.channels, id=1324668889229168691)
-
-        embed = discord.Embed(
-            title="Venta registrada",
-            description=f"Venta registrada por: **{interaction.user.mention}**.\n\n"
-                        f"- Productos vendidos: **{self.nombre_cliente.value}**.\n"
-                        f"- Total: **{self.direccion_cliente.value}**.\n"
-                        f"- Nombre cliente: **{self.telefono_cliente.value}**.\n"
-                        f"- Placa: **{self.placa_cliente.value}**.\n"
-        )
-
-        detalles = botonDetalles()
-        await canal_ventas.send(embed=embed, view=detalles)
-
-        # Link del mensaje
-        mensaje = [msg async for msg in canal_ventas.history(limit=1)]
-        await interaction.response.send_message(f"Venta registrada con éxito.\n# [CLICK AQUÍ]({mensaje[0].jump_url})", ephemeral=True)
-
-
-    async def on_error(self, interaction: discord.Interaction, error: Exception) -> None:
-        await interaction.response.send_message('Oops! Un error.', ephemeral=True)
-        traceback.print_exception(type(error), error, error.__traceback__)
 
 class AusenciaModal(discord.ui.Modal, title="Registrar Ausencia"):
     def __init__(self):
@@ -285,7 +224,7 @@ class AusenciaModal(discord.ui.Modal, title="Registrar Ausencia"):
         self.add_item(self.fin_fecha_ausencia)
 
     async def on_submit(self, interaction: Interaction):
-        canal_ausencias = discord.utils.get(interaction.guild.channels, id=1324680648627326977)
+        canal_ausencias = discord.utils.get(interaction.guild.channels, id=1345268680631648278)
 
         embed = discord.Embed(
             title="Ausencia registrada",
@@ -298,7 +237,7 @@ class AusenciaModal(discord.ui.Modal, title="Registrar Ausencia"):
         mensajeR = await canal_ausencias.send(embed=embed)
         # Link del mensaje
         mensaje = [msg async for msg in canal_ausencias.history(limit=1)]
-        await interaction.response.send_message(f"Ausencia registrada con éxito.\n# [CLICK AQUÍ]({mensaje[0].jump_url})", ephemeral=True)
+        await interaction.response.send_message(f"Ausencia registrada con éxito.", ephemeral=True)
 
         await mensajeR.add_reaction('👍')
         hilo = await mensajeR.create_thread(name=f"Ausencia de {interaction.user.name}")

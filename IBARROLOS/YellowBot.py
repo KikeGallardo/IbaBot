@@ -178,15 +178,8 @@ class BotJack(commands.Cog):
     async def tickets(self, interaction: Interaction):
         if await self.autenticar_admin(interaction.user):
             view = NuevoTicket()
-            await interaction.response.send_message("¡Bienvenido! Por favor, selecciona el tema.", view=view)
-        else:
-            await interaction.response.send_message("No tienes permisos para usar este comando.", ephemeral=True)
-
-    @app_commands.command(name="ventas", description="Finaliza tu fichaje.")
-    async def ventas(self, interaction: Interaction):
-        if await self.autenticar_admin(interaction.user):
-            vistaVenta = BotonesVenta()
-            await interaction.response.send_message("¡Bienvenido al Yellow Jack! Por favor, registra tu venta.", view=vistaVenta)
+            embed = discord.Embed(title="¡Bienvenido al Buzón de Fire Wolf!", description="Por favor, abre un ticket para ser atendido.", color=discord.Color.green())
+            await interaction.response.send_message(embed=embed,view=view)
         else:
             await interaction.response.send_message("No tienes permisos para usar este comando.", ephemeral=True)
 
