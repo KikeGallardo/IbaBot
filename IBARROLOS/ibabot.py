@@ -733,10 +733,10 @@ class BotIba(commands.Cog):
             await Interaction.response.send_message("Acceso denegado.")
             return
         try:
-            if texto == "rangos bajos":
+            if texto == "rangosbajos":
                 await ctx.send(rangosBajos)
         except:
-            pass
+            print("No Valido")
         
     @commands.command()
     async def md(self, ctx, member: discord.Member, *, message):
