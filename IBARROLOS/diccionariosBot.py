@@ -41,7 +41,7 @@ pensamientoMagico = [
                         "Necesito un momento para formular una respuesta adecuada..."
                     ]
 
-rangosBajos = (
+rangosBajosEx = (
     "El torneo de rangos bajos, es un torneo en formato 5v5, donde los participantes pueden tener un rango máximo de Oro 3, y un mínimo de Hierro 1.",
     "Toda la información para inscribirse, su reglamento, etc. Lo encuentras en el apartado inferior que tiene como nombre 'Rangos Bajos'. En ese mismo tienes",
     "el reglamento, inscripciones, registro, canal de dudas. Etc. Lee el canal de <#1229558127406350477> para obtener toda la información necesaria[.](https://cdn.discordapp.com/attachments/1238789720297963520/1252859270064635955/image.png?ex=6673bf9e&is=66726e1e&hm=ef984c4fe2f24cf76ff41112d3e9c1e7642bd783056ad834d7599c9a269a43a9&)",

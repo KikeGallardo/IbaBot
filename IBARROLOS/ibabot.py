@@ -726,6 +726,17 @@ class BotIba(commands.Cog):
             await ctx.message.delete()
         except:
             await ctx.send("Hola. Me siento mal y no puedo mencionar canales🤮")
+    
+    @commands.command()
+    async def mostrar(self, ctx, texto):
+        if not self.tiene_rol_permiso(ctx.author.id):
+            await Interaction.response.send_message("Acceso denegado.")
+            return
+        try:
+            if texto == "rangos bajos":
+                await ctx.send(rangosBajosEx)
+        except:
+            pass
         
     @commands.command()
     async def md(self, ctx, member: discord.Member, *, message):
