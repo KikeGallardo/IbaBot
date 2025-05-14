@@ -62,6 +62,6 @@ rangosbajos2v2 = (
 )
 
 # Luego, puedes unir las cadenas de texto con el método join
-rangosBajos = ' '.join(rangosBajos)
+rangosBajos = ' '.join(rangosBajosEx)
 dosVsDosMixto = ' '.join(dosVsDosMixto)
 

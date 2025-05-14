@@ -734,7 +734,7 @@ class BotIba(commands.Cog):
             return
         try:
             if texto == "rangos bajos":
-                await ctx.send(rangosBajosEx)
+                await ctx.send(rangosBajos)
         except:
             pass
         
