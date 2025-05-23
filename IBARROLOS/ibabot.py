@@ -367,29 +367,45 @@ class BotIba(commands.Cog):
         name="am",
         description="añadir miembro a un canal con su ID",
     )
-    async def anadir_miembro(self, Interaction, member: discord.Member, otromiembro: discord.Member = None):
+    async def anadir_miembro(self, Interaction, member: discord.Member, miembro2: discord.Member = None, miembro3: discord.Member = None, miembro4: discord.Member = None, miembro5: discord.Member = None):
         
         if not self.tiene_rol_permiso(Interaction):
             await Interaction.response.send_message("Acceso denegado.")
             return
         
-        channel = Interaction.channel
-        if channel is None:
-            await Interaction.response.send_message('Canal no encontrado.')
+        await Interaction.response.defer(thinking=True, ephemeral=True)
+        try:
+            await Interaction.followup.send(f"Enviando... {member.mention}", ephemeral=True)
+            channel = Interaction.channel
+            if channel is None:
+                await Interaction.followup.send('Canal no encontrado.')
+                return
+            if isinstance(channel, discord.VoiceChannel):
+                await Interaction.followup.send('Este comando solo funciona en canales de texto.')
+                return
+            if member is not None:
+                await channel.set_permissions(member, read_messages=True)
+                await Interaction.followup.send(f'{member.mention} añadido al canal correctamente.')
+            if miembro2 is not None:
+                await channel.set_permissions(miembro2, read_messages=True)
+                await Interaction.followup.send(f'{miembro2.mention} añadido al canal correctamente.')
+            if miembro3 is not None:
+                await channel.set_permissions(miembro3, read_messages=True)
+                await Interaction.followup.send(f'{miembro3.mention} añadido al canal correctamente.')
+            if miembro4 is not None:
+                await channel.set_permissions(miembro4, read_messages=True)
+                await Interaction.followup.send(f'{miembro4.mention} añadido al canal correctamente.')
+            if miembro5 is not None:
+                await channel.set_permissions(miembro5, read_messages=True)
+                await Interaction.followup.send(f'{miembro5.mention} añadido al canal correctamente.')
+            if miembro2 is None and miembro3 is None and miembro4 is None and miembro5 is None:
+                await Interaction.followup.send(f'{member.mention} añadido al canal correctamente.')
+            if member is None and miembro2 is None and miembro3 is None and miembro4 is None and miembro5 is None:
+                await Interaction.followup.send('No se ha añadido a ningún miembro al canal.')
+                return
+        except Exception as e:
+            await Interaction.followup.send(f"Error al añadir miembros al canal: {e}")
             return
-
-        if isinstance(channel, discord.VoiceChannel):
-            await Interaction.response.send_message('Este comando solo funciona en canales de texto.')
-            return
-        
-        if otromiembro is not None:
-            await channel.set_permissions(member, read_messages=True)
-            await channel.set_permissions(otromiembro, read_messages=True)
-            await Interaction.response.send_message(f'{member.mention} y {otromiembro.mention} añadidos al canal correctamente.')
-            return
-        else:
-            await channel.set_permissions(member, read_messages=True)
-            await Interaction.response.send_message(f'{member.mention} añadido al canal correctamente.')
 
     @app_commands.command(
         name="eliminar_miembro",
