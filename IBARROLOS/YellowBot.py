@@ -46,7 +46,6 @@ class BotJack(commands.Cog):
         fichasC = discord.utils.get(servidor.channels, id=1321720936529006658)
 
         self.bot.add_view(NuevoTicket())
-        self.bot.add_view(BotonesVenta())
         self.bot.add_view(BotonAusencia())
         self.bot.add_view(botonDetalles())
         self.bot.add_view(cerrarticket())
