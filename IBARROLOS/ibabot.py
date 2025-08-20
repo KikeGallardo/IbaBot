@@ -652,6 +652,8 @@ class BotIba(commands.Cog):
     )
     async def renombrar(self, Interaction: Interaction, nombre: str):
         if not self.tiene_rol_permiso(Interaction.user.id):
+            if Interaction.channel.category.id == 123:
+                pass
             await Interaction.response.send_message("Acceso denegado.")
             return
         
@@ -770,8 +772,7 @@ class BotIba(commands.Cog):
             print(f"Mensaje enviado a {member.mention} correctamente.")
         except:
             print(f"No se pudo enviar el mensaje a {member.mention}.")
-            await ctx.send(f"No se pudo enviar el mensaje a {member.mention}.")
-    
+            await ctx.send(f"No se pudo enviar el mensaje a {member.mention}.")    
 
     @commands.Cog.listener()
     async def on_raw_reaction_add(self, payload):
@@ -813,17 +814,14 @@ class BotIba(commands.Cog):
                     print(f"No se encontró ningún rol con el ID {rolAsignado}")
                     
     @commands.Cog.listener()
-    async def on_voice_state_update(self, member, before, after):
+    async def on_voice_state_update(self, member, _before, after):
+        if after.channel is not None:
+            print(f"Ingresó al canal de {after.channel.id}")
         torneos = 1233664781588758550
         juegos = 1128429106736930847
         
         categoriaEquipos = 1305690921261862942
         categoriaJuegos = 1407546106858049597
-
-        # Verificar si el botIba tiene permisos suficientes
-        if not guild.me.guild_permissions.manage_channels:
-            print("El botIba no tiene permiso para gestionar canales de voz.")
-            return
         
         if after.channel is not None and after.channel.id == torneos or after.channel.id == juegos:
             guild = member.guild
@@ -847,7 +845,7 @@ class BotIba(commands.Cog):
             if after.channel.id == juegos:
                 maincategory = discord.utils.get(guild.categories, id=categoriaJuegos)
                 try:
-                    channel = await guild.create_voice_channel(name=f"Sala {len(maincategory.channels)}", overwrites=overwrites)
+                    channel = await guild.create_voice_channel(name=f"Sala {len(maincategory.channels)}", category=maincategory, overwrites=overwrites)
                     await member.move_to(channel)
                     await channel.send(f"{member.mention}\n{modificaciondecanal}")
                 except:
