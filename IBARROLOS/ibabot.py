@@ -814,17 +814,20 @@ class BotIba(commands.Cog):
                     
     @commands.Cog.listener()
     async def on_voice_state_update(self, member, before, after):
-        temporal = 1233664781588758550
+        torneos = 1233664781588758550
+        juegos = 1128429106736930847
         
-        CategoriaEquipos = 1305690921261862942
-        if after.channel is not None and after.channel.id == temporal:
+        categoriaEquipos = 1305690921261862942
+        categoriaJuegos = 1407546106858049597
+
+        # Verificar si el botIba tiene permisos suficientes
+        if not guild.me.guild_permissions.manage_channels:
+            print("El botIba no tiene permiso para gestionar canales de voz.")
+            return
+        
+        if after.channel is not None and after.channel.id == torneos or after.channel.id == juegos:
             guild = member.guild
             
-            # Verificar si el botIba tiene permisos suficientes
-            if not guild.me.guild_permissions.manage_channels:
-                print("El botIba no tiene permiso para gestionar canales de voz.")
-                return
-
             rol_administrador = discord.utils.get(guild.roles, id=1217353750528790659)
             
             overwrites = {
@@ -833,14 +836,25 @@ class BotIba(commands.Cog):
                 member: discord.PermissionOverwrite(connect=True, mute_members=True, manage_channels=True, manage_permissions=True, move_members=True),
             }
             
-            # Verifica si es el canal de equipos para ingresar a los usuarios a la categoría de equipos
-            if after.channel.id == temporal:
-                maincategory = discord.utils.get(guild.categories, id=CategoriaEquipos)
+            # Verifica si es el canal de equipos para ingresar a los usuarios a la categoría de equipos o juegos
+            if after.channel.id == torneos:
+                maincategory = discord.utils.get(guild.categories, id=categoriaEquipos)
                 try:
-                    channel2 = await guild.create_voice_channel(name=f'Equipo: {member.name}', category=maincategory, overwrites=overwrites)
-                    await member.move_to(channel2)
+                    channel = await guild.create_voice_channel(name=f'Equipo: {member.name}', category=maincategory, overwrites=overwrites)
+                    await member.move_to(channel)
                 except Exception as e:
                     print(f"Error al crear o eliminar el canal: {e}")
+            if after.channel.id == juegos:
+                maincategory = discord.utils.get(guild.categories, id=categoriaJuegos)
+                try:
+                    channel = await guild.create_voice_channel(name=f"Sala {len(maincategory.channels)}", overwrites=overwrites)
+                    await member.move_to(channel)
+                    await channel.send(f"{member.mention}\n{modificaciondecanal}")
+                except:
+                    print("Se generó un error creando los canales.")
+                    
+
+
                 
 
     @tasks.loop(minutes=15)  # Ejecutar esta tarea cada 10 minutos
@@ -889,6 +903,7 @@ class BotIba(commands.Cog):
                 if "http://" in message.content or "https://" in message.content and not "discord.gg/" in message.content and not "steamcommunity.com/gift" in message.content:
                     await autor.timeout(discord.utils.utcnow() + datetime.timedelta(seconds=10), reason="ENLACE DETECTADO. Por precaución serás muteado 1 minuto.")
                     await message.channel.send(f"{message.author.mention} ha sido aislado temporalmente por enviar un enlace. Si crees que es un error, vuelve a intentarlo con /link.")
+                    
                 else:
                     await canal.send(f"Advertencia de SCAM o SPAM <@&1217353750528790659>", embed=embed)
                     await autor.timeout(discord.utils.utcnow() + datetime.timedelta(minutes=10), reason="Cuenta probablemente Hackeada.")

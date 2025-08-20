@@ -61,6 +61,14 @@ rangosbajos2v2 = (
     "el reglamento, inscripciones, registro, canal de dudas. Etc. Lee el canal de <#1267536000008323164> para obtener toda la información necesaria[.](https://cdn.discordapp.com/attachments/1123777566659063858/1267609776901328988/image.png?ex=66a96919&is=66a81799&hm=ce00635e7cbd0785f903608cfeb98bb3072d7fa95bf152870261973c5f6a8d2a&)"
 )
 
+modificaciondecanal = (
+    """Hola! Para modificar este canal como tu sala, puedes hacer lo siguiente:
+    - Click derecho al canal y "Editar Canal", seguido puedes hacer lo que desees con el.
+    Por ejemplo, hacer el canal privado para que no entre mas gente de la que quieres, crear un límite de usuarios, añadir a ciertas personas para que jueguen contigo, etc.
+    
+    **SE SUGIERE ALTAMENTE QUE COLOQUES EL NOMBRE DEL JUEGO QUE JUGARÁS EN LA SALA PARA QUE LA GENTE SEPA QUE ESTÁS JUGANDO**"""
+)
+
 # Luego, puedes unir las cadenas de texto con el método join
 rangosBajos = ' '.join(rangosBajosEx)
 dosVsDosMixto = ' '.join(dosVsDosMixto)
