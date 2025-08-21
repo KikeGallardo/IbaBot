@@ -823,8 +823,8 @@ class BotIba(commands.Cog):
         
         categoriaEquipos = 1305690921261862942
         categoriaJuegos = 1407546106858049597
-        
-        if after.channel is not None and after.channel.id == torneos or after.channel.id == juegos:
+
+        if after.channel is not None and after.channel.id == torneos or after.channel.id == juegos or after.channel.id == ibacraft:
             guild = member.guild
             
             rol_administrador = discord.utils.get(guild.roles, id=1217353750528790659)
