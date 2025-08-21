@@ -819,6 +819,7 @@ class BotIba(commands.Cog):
             print(f"Ingresó al canal de {after.channel.id}")
         torneos = 1233664781588758550
         juegos = 1128429106736930847
+        ibacraft = 1286872386527952947
         
         categoriaEquipos = 1305690921261862942
         categoriaJuegos = 1407546106858049597
@@ -842,10 +843,10 @@ class BotIba(commands.Cog):
                     await member.move_to(channel)
                 except Exception as e:
                     print(f"Error al crear o eliminar el canal: {e}")
-            if after.channel.id == juegos:
+            if after.channel.id == juegos or after.channel.id == ibacraft:
                 maincategory = discord.utils.get(guild.categories, id=categoriaJuegos)
                 try:
-                    channel = await guild.create_voice_channel(name=f"Sala {len(maincategory.channels)}", category=maincategory, overwrites=overwrites)
+                    channel = await guild.create_voice_channel(name=f"Sala {member.name}", category=maincategory, overwrites=overwrites)
                     await member.move_to(channel)
                     await channel.send(f"{member.mention}\n{modificaciondecanal}")
                 except:
