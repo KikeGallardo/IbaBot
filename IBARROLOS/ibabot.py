@@ -860,8 +860,10 @@ class BotIba(commands.Cog):
         guild = self.bot.get_guild(747562087319863417)
         categorias = []
         category = discord.utils.get(guild.categories, id=1305690921261862942)
+        categoriaJuegos = discord.utils.get(guild.categories, id=1407546106858049597)
     
         categorias.append(category)
+        categorias.append(categoriaJuegos)
         
         for categoria in categorias:
             if categoria is not None:
