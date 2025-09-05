@@ -13,6 +13,7 @@ from PIL import Image
 import base64
 import requests
 from IbaModales import *
+import re
 
 message_ids_esperados = []
 class BotIba(commands.Cog):
@@ -889,7 +890,9 @@ class BotIba(commands.Cog):
             except UnicodeEncodeError:
                 print("Mensaje recibido contiene caracteres no imprimibles.")
 
-            if "discord.com/" in message.content or "steamcommunity.com/gift" in message.content or "http://" in message.content or "https://" in message.content or "discord.gg/" in message.content:
+            if re.search(r"https?://\S+|discord\.gg/\S+", message.content):
+                # Bloquear o eliminar mensaje
+
                 # validar los roles del usuario para evitar que los administradores sean muteados
                 if message.author.guild_permissions.administrator:
                     return
@@ -901,8 +904,10 @@ class BotIba(commands.Cog):
                 embed = discord.Embed(title="Registro", description=f"Se detectó posible scam... \n Mensaje: ||{message.content}|| | Usuario: {autor.mention}", color=discord.Color.red())
                 await message.delete()
                 if "http://" in message.content or "https://" in message.content and not "discord.gg/" in message.content and not "steamcommunity.com/gift" in message.content:
-                    await autor.timeout(discord.utils.utcnow() + datetime.timedelta(seconds=10), reason="ENLACE DETECTADO. Por precaución serás muteado 1 minuto.")
-                    await message.channel.send(f"{message.author.mention} ha sido aislado temporalmente por enviar un enlace. Si crees que es un error, vuelve a intentarlo con /link.")
+                    await autor.timeout(discord.utils.utcnow() + datetime.timedelta(seconds=10), reason="ENLACE DETECTADO. Por precaución serás muteado.")
+                    mensaje = await message.channel.send(f"{message.author.mention} ha sido aislado temporalmente por enviar un enlace. Si crees que es un error, vuelve a intentarlo con /link.")
+                    await asyncio.sleep(15)
+                    await mensaje.delete()
                     
                 else:
                     await canal.send(f"Advertencia de SCAM o SPAM <@&1217353750528790659>", embed=embed)
