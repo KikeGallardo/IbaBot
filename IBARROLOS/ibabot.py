@@ -1051,7 +1051,7 @@ class BotIba(commands.Cog):
         if message.channel.id == 1123770761262399610:
             if "torneo" in message.content.lower() or "torneos" in message.content.lower():
                 tutorialYt = "https://youtu.be/H3BvAlHFrW4"
-                aviso = await message.channel.send(f"""{message.author.mention} Por favor, las preguntas sobre torneos deben hacerse en el canal adecuado: <#1390081882108199033>. Gracias por tu comprensión.\nSi no sabes cómo inscribirte correctamente, aquí tienes un tutorial: {tutorialYt}\nSi no ves los canales del video. Busca hasta arriba en "Canales y Roles" y dale a "seguir categoría" en la categoria de "Torneo de rangos bajos".""")
+                aviso = await message.channel.send(f"""{message.author.mention} Por favor, las preguntas sobre torneos deben hacerse en el canal adecuado: <#1390081882108199033>. Gracias por tu comprensión.\n- Si no sabes cómo inscribirte correctamente, aquí tienes un tutorial: {tutorialYt}\n- Si no ves los canales del video. Busca hasta arriba en "Canales y Roles" y dale a "seguir categoría" en la categoria de "Torneo de rangos bajos".""")
 
     @commands.Cog.listener()
     async def on_delete(self, message):
