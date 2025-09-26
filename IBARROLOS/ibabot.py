@@ -14,6 +14,7 @@ import base64
 import requests
 from IbaModales import *
 import re
+import json
 
 message_ids_esperados = []
 class BotIba(commands.Cog):
@@ -25,6 +26,7 @@ class BotIba(commands.Cog):
         self.channel_context = {}  
         self.max_context_messages = 3
         self.iaActivada = True
+        self.autorespuestas = {}
 
         # Configura la API de GenAI
         genai.configure(api_key=self.gemini_token)
@@ -34,12 +36,21 @@ class BotIba(commands.Cog):
     @commands.Cog.listener()
     async def on_ready(self):
         print(f"BotIba está listo. Versión: {discord.__version__}")
+        await self.cargarDatos()
+        self.autorespuestas = await self.cargar_respuestas()
+        print(f"Autorespuestas cargadas: {len(self.autorespuestas)}")
+        self.cleanup_empty_channels.start()
         await self.bot.change_presence(activity=discord.Activity(name="Jugando Valorant", url="https://discord.gg/vy8cSX6Wx2", type=discord.ActivityType.competing, details="Acompañame!"))
 
-        self.cleanup_empty_channels.start()
-
-        # Cargar datos
-        await self.cargarDatos()
+    async def cargar_respuestas(self):
+        if os.path.exists("autorespuestas.json"):
+            with open("autorespuestas.json", "r", encoding="utf-8") as f:
+                return json.load(f)
+        return {}
+    
+    def guardar_respuestas(self):
+        with open("autorespuestas.json", "w", encoding="utf-8") as f:
+            json.dump(self.autorespuestas, f, indent=4, ensure_ascii=False)
         
     async def cargarDatos(self):
         try:
@@ -173,13 +184,10 @@ class BotIba(commands.Cog):
                 embed = discord.Embed(title=titulo, description=descripcion_con_saltos, color=int(color, 16))
             except:
                 embed = discord.Embed(description=descripcion_con_saltos, color=int(color, 16))
-                
-            message = await Interaction.channel.send(embed=embed)
-            
+            message = await Interaction.channel.send(embed=embed)            
             await message.add_reaction("✅")
             nuevas_ids.append(message.id)
             await self.refrescarDatos(nuevas_ids)
-                
             await Interaction.followup.send(content="Botón con reacción creado correctamente.", ephemeral=True)
         except Exception as e:
             await Interaction.followup.send(content=f"Error al crear el botón con reacción: {e}", ephemeral=True)
@@ -189,24 +197,19 @@ class BotIba(commands.Cog):
         description="Asigna un rol a los usuarios que reaccionaron a un mensaje",
     )
     async def asignar_rol_reacciones(self, interaccion: Interaction, mensaje_id: str, rol_id: str):
-        
         if not self.tiene_rol_permiso(interaccion.user.id):
             await interaccion.response.send_message("Acceso denegado.")
             return
-        
         await interaccion.response.defer(thinking=True, ephemeral=True)
         channel = interaccion.channel
         message = await channel.fetch_message(mensaje_id)
         rol = discord.utils.get(interaccion.guild.roles, id=int(rol_id))
-        
         if message is None:
             await interaccion.followup.send(content="Mensaje no encontrado.")
             return
-        
         if rol is None:
             await interaccion.followup.send(content="Rol no encontrado.")
             return
-        
         try:
             for reaction in message.reactions:
                 async for user in reaction.users():
@@ -270,7 +273,6 @@ class BotIba(commands.Cog):
             canalesNoencontrados = []
             for i in range(start, end+1):
                 channel = discord.utils.get(Interaction.guild.channels, name=f'{canales}{i}')
-                
                 if channel is None: # Si el canal no existe, enviar un mensaje de error y salir del bucle
                     canalesNoencontrados.append(f'{canales}{i}')
                     continue
@@ -285,7 +287,6 @@ class BotIba(commands.Cog):
                             await message.add_reaction("✅")
                     else:
                         message = await channel.send(mensaje)
-                
                     channel_counter += 1
             await self.refrescarDatos(nuevalista)
             await asyncio.sleep(10)
@@ -458,6 +459,42 @@ class BotIba(commands.Cog):
 
         await asyncio.sleep(5)
         await Interaction.followup.send(f'Canales con nombre {nombre_de_los_canales} eliminados correctamente.')
+
+    @app_commands.command(
+        name="addrespuesta",
+        description="Añadir una nueva palabra clave y su respuesta asociada"
+    )
+    async def addrespuesta(self, Interaction: Interaction, palabra: str, respuesta: str):
+
+        if not self.tiene_rol_permiso(Interaction.user.id):
+            await Interaction.response.send_message("Acceso denegado.")
+            return
+        try:
+            await Interaction.response.defer(thinking=True)
+            self.autorespuestas[palabra.lower()] = respuesta
+            self.guardar_respuestas()
+            await Interaction.followup.send(f"✅ Autorespuesta añadida: **{palabra}** → {respuesta}")
+        except Exception as e:
+            await Interaction.followup.send(f"❌ Error al añadir la autorespuesta: {e}")
+
+    @app_commands.command(
+        name="delrespuesta",
+        description="Eliminar una palabra clave y su respuesta asociada"
+    )
+    async def delrespuesta(self, Interaction: Interaction, palabra: str):
+        if not self.tiene_rol_permiso(Interaction.user.id):
+            await Interaction.response.send_message("Acceso denegado.")
+            return
+        try:
+            await Interaction.response.defer(thinking=True)
+            if palabra.lower() in self.autorespuestas:
+                del self.autorespuestas[palabra.lower()]
+                self.guardar_respuestas()
+                await Interaction.followup.send(f"✅ Autorespuesta eliminada: **{palabra}**")
+            else:
+                await Interaction.followup.send(f"❌ No se encontró la autorespuesta para: **{palabra}**")
+        except Exception as e:
+            await Interaction.followup.send(f"❌ Error al eliminar la autorespuesta: {e}")
 
     @app_commands.command(
         name="embed",
@@ -1029,8 +1066,7 @@ class BotIba(commands.Cog):
                             await message.channel.send(respuesta_texto)
                 except Exception as e:
                     await message.channel.send(f"No puedo responder ahora mismo. Lo siento. Motivo: {e}")
-                    print(f"Error en respuesta: {e}")
-                    
+                    print(f"Error en respuesta: {e}")        
         if message.channel.id == 1242862376613576855:
             try:
                 sugerencia = discord.Embed(title=f"Nueva sugerencia de: {message.author.name}", description=f">>> {message.content}", color=discord.Color.green())
@@ -1047,12 +1083,11 @@ class BotIba(commands.Cog):
                 await message.channel.send(f"Tuve un problema al enviar la sugerencia... Error: {e}") 
         await self.bot.process_commands(message)
 
-        # Bloqueo de usuarios que preguntan por torneo en charla general    
-        if message.channel.id == 1123770761262399610:
-            if "torneo" in message.content.lower() or "torneos" in message.content.lower():
-                tutorialYt = "https://youtu.be/H3BvAlHFrW4"
-                # aviso = await message.channel.send(f"""{message.author.mention} Por favor, las preguntas sobre torneos deben hacerse en el canal adecuado: <#1390081882108199033>. Gracias por tu comprensión.\n- Si no sabes cómo inscribirte correctamente, aquí tienes un tutorial: {tutorialYt}\n- Si no ves los canales del video. Busca hasta arriba en "Canales y Roles" y dale a "seguir categoría" en la categoria de "Torneo de rangos bajos".""")
-                aviso = await message.channel.send(f"El torneo ya cerró inscripciones. Si quieres participar en futuros torneos, mantente atento a los anuncios.")
+        # Configuración de autorespuestas  
+        for palabra, respuesta in self.autorespuestas.items():
+            if palabra.lower() in message.content.lower():
+                await message.channel.send(respuesta)
+                break
 
     @commands.Cog.listener()
     async def on_delete(self, message):
