@@ -375,9 +375,9 @@ class BotIba(commands.Cog):
             await Interaction.response.send_message("Acceso denegado.")
             return
         
-        await Interaction.response.defer(thinking=True, ephemeral=True)
+        await Interaction.response.defer(thinking=True)
         try:
-            await Interaction.followup.send(f"Enviando... {member.mention}", ephemeral=True)
+            await Interaction.followup.send(f"Enviando... {member.mention}")
             channel = Interaction.channel
             if channel is None:
                 await Interaction.followup.send('Canal no encontrado.')
@@ -385,26 +385,22 @@ class BotIba(commands.Cog):
             if isinstance(channel, discord.VoiceChannel):
                 await Interaction.followup.send('Este comando solo funciona en canales de texto.')
                 return
-            if member is not None:
+            if member:
                 await channel.set_permissions(member, read_messages=True)
                 await Interaction.followup.send(f'{member.mention} añadido al canal correctamente.')
-            if miembro2 is not None:
+            if miembro2:
                 await channel.set_permissions(miembro2, read_messages=True)
                 await Interaction.followup.send(f'{miembro2.mention} añadido al canal correctamente.')
-            if miembro3 is not None:
+            if miembro3:
                 await channel.set_permissions(miembro3, read_messages=True)
                 await Interaction.followup.send(f'{miembro3.mention} añadido al canal correctamente.')
-            if miembro4 is not None:
+            if miembro4:
                 await channel.set_permissions(miembro4, read_messages=True)
                 await Interaction.followup.send(f'{miembro4.mention} añadido al canal correctamente.')
-            if miembro5 is not None:
+            if miembro5:
                 await channel.set_permissions(miembro5, read_messages=True)
                 await Interaction.followup.send(f'{miembro5.mention} añadido al canal correctamente.')
-            if miembro2 is None and miembro3 is None and miembro4 is None and miembro5 is None:
-                await Interaction.followup.send(f'{member.mention} añadido al canal correctamente.')
-            if member is None and miembro2 is None and miembro3 is None and miembro4 is None and miembro5 is None:
-                await Interaction.followup.send('No se ha añadido a ningún miembro al canal.')
-                return
+            return
         except Exception as e:
             await Interaction.followup.send(f"Error al añadir miembros al canal: {e}")
             return
