@@ -377,7 +377,6 @@ class BotIba(commands.Cog):
         
         await Interaction.response.defer(thinking=True)
         try:
-            await Interaction.followup.send(f"Enviando... {member.mention}")
             channel = Interaction.channel
             if channel is None:
                 await Interaction.followup.send('Canal no encontrado.')
