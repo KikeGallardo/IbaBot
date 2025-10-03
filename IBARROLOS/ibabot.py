@@ -414,7 +414,7 @@ class BotIba(commands.Cog):
             await Interaction.response.send_message("Acceso denegado.")
             return
         
-        await Interaction.response.defer(thinking=True, ephemeral=True)
+        await Interaction.response.defer(thinking=True)
         
         channel = Interaction.channel
         if channel is None:
