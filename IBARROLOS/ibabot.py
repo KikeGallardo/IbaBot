@@ -1015,9 +1015,9 @@ class BotIba(commands.Cog):
                 # Agregar el texto del prompt con el historial, si no hay texto, se envia un espacio
                 if conversation_history:
                     formatted_history = "\n".join([f"{msg['author']}: {msg['text']}" for msg in conversation_history])
-                    content_parts.append(f"Historial de conversación:\n{formatted_history}\nUsuario: {pregunta}")
+                    content_parts.append(f"Conversación:\n{formatted_history}\n Usuario: {pregunta}")
                 else:
-                    content_parts.append(pregunta, ". procura ser lo mas breve posible para responder, no te alargues mucho pero da la información adecuada sin perdida de detalles. Si no hay información reelevante solo sigue con la respuesta a la pregunta.")
+                    content_parts.append(pregunta, ". Continua la conversación sin decir nada más que la respuesta, si no hay conversación previa, responde solo a la pregunta.")
             
                 try:
                     response = model.generate_content(content_parts)
