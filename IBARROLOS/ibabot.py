@@ -1017,7 +1017,7 @@ class BotIba(commands.Cog):
                     formatted_history = "\n".join([f"{msg['author']}: {msg['text']}" for msg in conversation_history])
                     content_parts.append(f"Historial de conversación:\n{formatted_history}\nUsuario: {pregunta}")
                 else:
-                    content_parts.append(pregunta, ". Recuerda, procura ser lo mas breve posible para responder, no te alargues mucho pero da la información adecuada sin perdida de detalles.")
+                    content_parts.append(pregunta, ". procura ser lo mas breve posible para responder, no te alargues mucho pero da la información adecuada sin perdida de detalles. Si no hay información reelevante solo sigue con la respuesta a la pregunta.")
             
                 try:
                     response = model.generate_content(content_parts)
