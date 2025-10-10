@@ -965,7 +965,7 @@ class BotIba(commands.Cog):
                 return
             if self.iaActivada:
                 pregunta = message.content.replace(f"<@{self.bot.user.id}>", "").strip()
-                model = genai.GenerativeModel('gemini-1.5-pro')
+                model = genai.GenerativeModel('gemini-2.5-flash')
                 usuario = message.author
                 canal_id = message.channel.id
                 
