@@ -247,10 +247,10 @@ class BotIba(commands.Cog):
             await Interaction.response.send_message("Error al enviar el mensaje.")
 
     @app_commands.command(
-        name="enviar_aviso",
+        name="enviaraviso",
         description="Envía un aviso a los canales que se especifiquen",
     )
-    async def enviaraviso(self, Interaction: Interaction, mensaje: str, canales: str, start: int, end: int, embed: bool = False, extra: str = None, reaccion: bool = False):
+    async def enviaraviso(self, Interaction: Interaction):
         
         if not self.tiene_rol_permiso(Interaction.user.id):
             await Interaction.response.send_message("Acceso denegado.")
@@ -259,41 +259,80 @@ class BotIba(commands.Cog):
         await Interaction.response.defer(thinking=True, ephemeral=True)
         
         try:
-            if embed:
-                mensaje = mensaje.replace("\\n", "\n")
-                mensajeembed = discord.Embed(title="Aviso", description=mensaje, color=discord.Color.blue())
-                await asyncio.sleep(5)
-                await Interaction.followup.send(f"Enviando... {mensaje}", embed=mensajeembed, ephemeral=True)
+            InteractionUser = Interaction.user
+
+            # El bot envía un mensaje al usuario que ejecutó el comando por privado para solicitar la información del aviso
+            InteractionUserDM = await InteractionUser.create_dm()
+            await InteractionUserDM.send(f"Estás a punto de enviar un aviso masivo, escribe a continuación el mensaje.")
+            def check(m):
+                return m.author == InteractionUser and m.channel == InteractionUserDM
+            
+            aviso_respuesta = await self.bot.wait_for('message', check=check, timeout=600)  # Espera por 10 minutos
+            aviso_mensaje = aviso_respuesta.content
+
+            await InteractionUserDM.send(f"Mensaje recibido. Ahora, coloca la ID de la categoría a la que se enviará el aviso.")
+            categoria_respuesta = await self.bot.wait_for('message', check=check, timeout=600)  # Espera por 5 minutos
+            categoria_id = int(categoria_respuesta.content)
+            categoria = discord.utils.get(Interaction.guild.categories, id=categoria_id)
+
+            consEmbed = await InteractionUserDM.send(f"Categoría recibida. ¿Quieres que sea en un Embed? Reacciona ✅ para sí o ❌ para no.")
+            await consEmbed.add_reaction('✅')
+            await consEmbed.add_reaction('❌')
+            def check_reaction(reaction, user):
+                return user == InteractionUser and str(reaction.emoji) in ['✅', '❌'] and reaction.message.channel == InteractionUserDM
+            reaction, user = await self.bot.wait_for('reaction_add', check=check_reaction, timeout=300)  # Espera por 5 minutos
+            if str(reaction.emoji) == '✅':
+                embed = True
+                tituloEnmbed = await InteractionUserDM.send(f"Escribe el título del embed.")
+                titulo_respuesta = await self.bot.wait_for('message', check=check, timeout=600)  # Espera por 10 minutos
+                titulo = titulo_respuesta.content
             else:
-                await Interaction.followup.send(f"Enviando... {mensaje}", ephemeral=True)
-                
-            interactionChannel = Interaction.channel
+                embed = False
+
+            consExtra = await InteractionUserDM.send(f"Configuración recibida. ¿Quieres añadir un mensaje extra? reacciona ✅ para sí o ❌ para no.")
+            await consExtra.add_reaction('✅')
+            await consExtra.add_reaction('❌')
+            reaction, user = await self.bot.wait_for('reaction_add', check=check_reaction, timeout=300)  # Espera por 5 minutos
+            if str(reaction.emoji) == '✅':
+                extra = await InteractionUserDM.send(f"Escribe el mensaje extra que quieres añadir.")
+                extra_respuesta = await self.bot.wait_for('message', check=check, timeout=600)  # Espera por 10 minutos
+                extra = extra_respuesta.content
+            else:
+                extra = False
+
+            consReact = await InteractionUserDM.send(f"Configuración recibida. ¿Quieres que los mensajes tengan reacción? reacciona ✅ para sí o ❌ para no.")
+            await consReact.add_reaction('✅')
+            await consReact.add_reaction('❌')
+            reaction, user = await self.bot.wait_for('reaction_add', check=check_reaction, timeout=300)  # Espera por 5 minutos
+            if str(reaction.emoji) == '✅':
+                reaccion = True
+            else:
+                reaccion = False
+
+            canales = categoria.text_channels
             channel_counter = 0
             nuevalista = []
-            canalesNoencontrados = []
-            for i in range(start, end+1):
-                channel = discord.utils.get(Interaction.guild.channels, name=f'{canales}{i}')
-                if channel is None: # Si el canal no existe, enviar un mensaje de error y salir del bucle
-                    canalesNoencontrados.append(f'{canales}{i}')
-                    continue
-                else:            
-                    if embed:
-                        if extra:
-                            message = await channel.send(extra, embed=mensajeembed)
-                        else:
-                            message = await channel.send(embed=mensajeembed)
-                        if reaccion:
-                            nuevalista.append(message.id)
-                            await message.add_reaction("✅")
+            for channel in canales:
+                if embed:
+                    aviso_mensaje_con_saltos = aviso_mensaje.replace("\\n", "\n")
+                    mensajeembed = discord.Embed(title=titulo, description=aviso_mensaje_con_saltos, color=discord.Color.blue())
+                    if extra:
+                        message = await channel.send(extra, embed=mensajeembed)
                     else:
-                        message = await channel.send(mensaje)
-                    channel_counter += 1
+                        message = await channel.send(embed=mensajeembed)
+                    if reaccion:
+                        nuevalista.append(message.id)
+                        await message.add_reaction("✅")
+                else:
+                    message = await channel.send(aviso_mensaje)
+                channel_counter += 1
             await self.refrescarDatos(nuevalista)
-            await asyncio.sleep(10)
-            await Interaction.followup.send(content = f'Aviso enviado a {channel_counter} canales correctamente. No se encontraron los siguientes canales: {", ".join(canalesNoencontrados)}.')
-        except:
-            await asyncio.sleep(10)
-            await Interaction.followup.send(content = "Error al enviar el aviso.")
+            await Interaction.followup.send(f"Aviso enviado a {channel_counter} canales de la categoría {categoria.name}.", ephemeral=True)
+
+        except asyncio.TimeoutError:
+            await asyncio.sleep(5)
+            await Interaction.followup.send("Tiempo de espera agotado. No se envió ningún aviso.")
+            return
 
     @app_commands.command(
         name="borrar_ultimo_mensaje",
@@ -325,45 +364,38 @@ class BotIba(commands.Cog):
                     channel_counter += 1
 
     @app_commands.command(
-        name="crear_canales",
+        name="crearcanales",
         description="Crear varios canales",
     )
-    async def crearcanales(self, Interaction: Interaction, nombres: str, start: int, end: int, categoria: str = None):
+    async def crearcanales(self, Interaction: Interaction, nombres: str, start: int, end: int):
         
         if not self.tiene_rol_permiso(Interaction.user.id):
             await Interaction.response.send_message("Acceso denegado.")
             return
 
-        channel_counter = 0
-        channel_counter
-        global category
-        
-        guild = Interaction.guild
-        role_id = 1217353750528790659  # ID del rol que quieres añadir
-        role = guild.get_role(role_id)
-        overwrites = {
-            guild.default_role: discord.PermissionOverwrite(read_messages=False),
-            role: discord.PermissionOverwrite(read_messages=True, send_messages=True, manage_channels=True, manage_permissions=True)
-        }
-        
-        await Interaction.response.defer(thinking=True, ephemeral=True)
+        contador = 0
+
+        await Interaction.response.send_message(f'Iniciando creación de canales, indica la ID de la categoria para crearlos', ephemeral=True)
+        def check(m):
+            return m.author == Interaction.user and m.channel == Interaction.channel
+        categoria_respuesta = await self.bot.wait_for('message', check=check, timeout=600)  # Espera por 10 minutos
+        categoriaID = categoria_respuesta.content
+        await categoria_respuesta.delete()
 
         try:
+            categoria = None
+            categoria = discord.utils.get(Interaction.guild.categories, id=int(categoriaID))
+            await Interaction.followup.send(f'Canales se crearán en la categoría {categoria.name}.')
             for i in range(start, end+1):
-                if channel_counter % 50 == 0:
-                    if categoria is not None:
-                        category = discord.utils.get(guild.categories, id=int(categoria))
-                    else:
-                        category = await Interaction.guild.create_category('Categoria {}'.format(channel_counter // 50 + 1))
-
-                channel = await Interaction.guild.create_text_channel(f'{nombres} {i}', category=category, overwrites=overwrites)
-                channel_counter += 1
-                if channel_counter == end:
-                    await asyncio.sleep(10)
-                    await Interaction.followup.send(content = f"Se han creado {end} canales.")
+                if contador >= 50:
+                    nuevaCategoria = await Interaction.guild.create_category(name=f'Canales {nombres} {contador//50 + 1}')
+                    categoria = nuevaCategoria
+                    contador = 0
+                await Interaction.guild.create_text_channel(name=f'{nombres}{i}', category=categoria)
+                contador += 1
+            await Interaction.followup.send(f'Canales con nombre {nombres} creados correctamente.')
         except Exception as e:
-            await asyncio.sleep(10)
-            await Interaction.followup.send(content = f"Error al crear canales. IbaBotError Logger: {e}")
+            await Interaction.followup.send(f'Error al crear los canales: {e}')
 
     @app_commands.command(
         name="am",
