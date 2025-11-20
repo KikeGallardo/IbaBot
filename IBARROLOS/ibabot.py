@@ -345,8 +345,9 @@ class BotIba(commands.Cog):
                         await message.add_reaction("✅")
                 else:
                     if mencionar_rol:
-                        aviso_mensaje = f"{rol.mention}\n{aviso_mensaje}"
-                    message = await channel.send(aviso_mensaje)
+                        message = await channel.send(f"{aviso_mensaje}\n{rolMencion}")
+                    else:
+                        message = await channel.send(aviso_mensaje)
                 channel_counter += 1
             await self.refrescarDatos(nuevalista)
             await Interaction.followup.send(f"Aviso enviado a {channel_counter} canales de la categoría {categoria.name}.", ephemeral=True)
