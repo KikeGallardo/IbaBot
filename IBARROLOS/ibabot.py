@@ -309,6 +309,22 @@ class BotIba(commands.Cog):
             else:
                 reaccion = False
 
+            consRol = await InteractionUserDM.send(f"Configuración recibida. ¿Quieres mencionar algún rol? reacciona ✅ para sí o ❌ para no.")
+            await consRol.add_reaction('✅')
+            await consRol.add_reaction('❌')
+            reaction, user = await self.bot.wait_for('reaction_add', check=check_reaction, timeout=300)  # Espera por 5 minutos
+            if str(reaction.emoji) == '✅':
+                mencionar_rol = True
+            else:
+                mencionar_rol = False
+
+            if mencionar_rol:
+                rol_mencion = await InteractionUserDM.send(f"Escribe la ID del rol que quieres mencionar.")
+                rol_respuesta = await self.bot.wait_for('message', check=check, timeout=300)  # Espera por 5 minutos
+                rol_id = int(rol_respuesta.content)
+                rol = discord.utils.get(Interaction.guild.roles, id=rol_id)
+                rolMencion = f"{rol.mention}\n{aviso_mensaje}"
+
             canales = categoria.text_channels
             channel_counter = 0
             nuevalista = []
@@ -318,12 +334,18 @@ class BotIba(commands.Cog):
                     mensajeembed = discord.Embed(title=titulo, description=aviso_mensaje_con_saltos, color=discord.Color.blue())
                     if extra:
                         message = await channel.send(extra, embed=mensajeembed)
+                        if mencionar_rol:
+                            message = await channel.send(rolMencion, embed=mensajeembed)
                     else:
+                        if mencionar_rol:
+                            message = await channel.send(rolMencion, embed=mensajeembed)
                         message = await channel.send(embed=mensajeembed)
                     if reaccion:
                         nuevalista.append(message.id)
                         await message.add_reaction("✅")
                 else:
+                    if mencionar_rol:
+                        aviso_mensaje = f"{rol.mention}\n{aviso_mensaje}"
                     message = await channel.send(aviso_mensaje)
                 channel_counter += 1
             await self.refrescarDatos(nuevalista)
