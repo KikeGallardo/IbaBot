@@ -189,8 +189,6 @@ class BotJack(commands.Cog):
         if await self.autenticar_admin(interaction.user):
             boton = BotonRegistrarVenta()
             await interaction.response.send_message("Registra tu venta.", view=boton)
-        else:
-            await interaction.response.send_message("No tienes permisos para usar este comando.", ephemeral=True)
 
     @commands.Cog.listener()
     async def on_member_join(self, member):
