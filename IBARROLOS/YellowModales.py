@@ -283,8 +283,6 @@ class RegistrarVentaModal(discord.ui.Modal, title="Registrar Venta"):
         self.total = discord.ui.TextInput(
             label="Total",
             placeholder="Total a pagar (ej. 123)",
-            
-            
         )
         self.add_item(self.total)
 
