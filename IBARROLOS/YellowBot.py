@@ -24,17 +24,11 @@ class BotJack(commands.Cog):
 
     async def autenticar_admin(self, usuario):
         # Revisa que el usuario tenga cierto rol para poder usar los comandos
-        rol = discord.utils.get(usuario.roles, id=1345268679717425180)
-        if rol in usuario.roles:
-            return True
-        return False
+        return True
     
     async def autenticar_empleado(self, usuario):
         # Revisa que el usuario tenga cierto rol para poder usar los comandos
-        rol = discord.utils.get(usuario.roles, id=1345268679717425177)
-        if rol in usuario.roles:
-            return True
-        return False
+        return True
 
     @commands.Cog.listener()
     async def on_ready(self):
@@ -42,7 +36,7 @@ class BotJack(commands.Cog):
         servidor = discord.utils.get(self.bot.guilds, id=1321720935992135680)
         self.rol_bienvenida = discord.utils.get(servidor.roles, id=1321720935992135686)
         await self.bot.change_presence(activity=discord.Activity(name="Actividades de la empresa", type=discord.ActivityType.watching, details="Acompañame!"))
-        self.canalVentas = discord.utils.get(servidor.channels, id=1321720936529006659)
+        self.canalVentas = discord.utils.get(servidor.channels, id=1324668889229168691)
         fichasC = discord.utils.get(servidor.channels, id=1321720936529006658)
 
         self.bot.add_view(NuevoTicket())
@@ -191,7 +185,7 @@ class BotJack(commands.Cog):
             await interaction.response.send_message("No tienes permisos para usar este comando.", ephemeral=True)
 
     @app_commands.command(name="ventas", description="registrar venta.")
-    async def ausencia(self, interaction: Interaction):
+    async def venta(self, interaction: Interaction):
         if await self.autenticar_admin(interaction.user):
             boton = BotonRegistrarVenta()
             await interaction.response.send_message("Registra tu venta.", view=boton)

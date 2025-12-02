@@ -337,11 +337,11 @@ class botonDetalles(discord.ui.View):
                     await interaction.response.send_message(f"Error al registrar la venta: {e}", ephemeral=True)
                     traceback.print_exception(type(e), e, e.__traceback__)
 
-        class BotonRegistrarVenta(discord.ui.View):
-            def __init__(self):
-                super().__init__(timeout=None)
+    class BotonRegistrarVenta(discord.ui.View):
+        def __init__(self):
+            super().__init__(timeout=None)
 
-            @discord.ui.button(label="Registrar Venta", style=discord.ButtonStyle.green, custom_id="registrarventasbuttonID")
-            async def abrir_modal_venta(self, interaction: discord.Interaction, button: discord.ui.Button):
-                modal = RegistrarVentaModal()
-                await interaction.response.send_modal(modal)
+        @discord.ui.button(label="Registrar Venta", style=discord.ButtonStyle.green, custom_id="registrarventasbuttonID")
+        async def abrir_modal_venta(self, interaction: discord.Interaction, button: discord.ui.Button):
+            modal = RegistrarVentaModal()
+            await interaction.response.send_modal(modal)
