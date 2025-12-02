@@ -24,6 +24,7 @@ intents.voice_states = True
 botiba = commands.Bot(command_prefix='-', intents=intents)
 botJack = commands.Bot(command_prefix='/', intents=intents)
 
+
 async def run_bots():
     # Agregar el cog al bot
     await botiba.add_cog(BotIba(botiba, DISCORD_TOKEN, GEMINI_TOKEN))

@@ -312,7 +312,7 @@ class RegistrarVentaModal(discord.ui.Modal, title="Registrar Venta"):
                         ephemeral=True
                     )
                     return
-            if self.descuento.value > 100 or self.descuento.value < 0:
+            if int(self.descuento.value) > 100 or int(self.descuento.value) < 0:
                 await interaction.response.send_message(
                     "El descuento es de 0 a 100.",
                     ephemeral=True
@@ -329,11 +329,11 @@ class RegistrarVentaModal(discord.ui.Modal, title="Registrar Venta"):
                 color=discord.Color.blurple()
             )
             embed.add_field(name="Productos", value=f"```{self.productos.value}```", inline=False)
-            embed.add_field(name="Descuento", value=f"```{self.descuento.value}```", inline=True)
+            embed.add_field(name="Descuento", value=f"```{self.descuento.value}%```", inline=True)
             if self.descuento.value:
-                embed.add_field(name="Total", value=f"```{self.total.value * (1 - int(self.descuento.value) / 100)}```", inline=True)
+                embed.add_field(name="Total", value=f"```{int(self.total.value) }$ - {int(self.total.value)}$ = {int(self.total.value) * int(self.descuento.value) / 100}$```", inline=True)
             else:
-                embed.add_field(name="Total", value=f"```{self.total.value}```", inline=True)
+                embed.add_field(name="Total", value=f"```{self.total.value}$```", inline=True)
             embed.add_field(name="State ID", value=f"```{self.state_id.value}```", inline=False)
             embed.set_author(name=interaction.user.display_name, icon_url=interaction.user.display_avatar.url if interaction.user.display_avatar else None)
             embed.set_footer(text=f"Registrado por ID: {interaction.user.id}")
