@@ -190,6 +190,14 @@ class BotJack(commands.Cog):
         else:
             await interaction.response.send_message("No tienes permisos para usar este comando.", ephemeral=True)
 
+    @app_commands.command(name="ventas", description="registrar venta.")
+    async def ausencia(self, interaction: Interaction):
+        if await self.autenticar_admin(interaction.user):
+            boton = BotonRegistrarVenta()
+            await interaction.response.send_message("Registra tu venta.", view=boton)
+        else:
+            await interaction.response.send_message("No tienes permisos para usar este comando.", ephemeral=True)
+
     @commands.Cog.listener()
     async def on_member_join(self, member):
         canal = discord.utils.get(member.guild.channels, id=1321720936000655457)
