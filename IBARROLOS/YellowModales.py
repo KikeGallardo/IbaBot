@@ -282,24 +282,46 @@ class RegistrarVentaModal(discord.ui.Modal, title="Registrar Venta"):
 
         self.total = discord.ui.TextInput(
             label="Total",
-            placeholder="Total a pagar (ej. 123.45)",
+            placeholder="Total a pagar (ej. 123)",
+            
+            
         )
         self.add_item(self.total)
 
         self.descuento = discord.ui.TextInput(
-            label="Descuento aplicado",
-            placeholder="Descuento (ej. 10.00 o 0 si no aplica)",
+            label="Descuento",
+            placeholder="Descuento % (ej. 10) dejar en blanco si no aplica",
         )
         self.add_item(self.descuento)
 
         self.state_id = discord.ui.TextInput(
             label="State ID",
-            placeholder="ID de estado (p.ej. procesado, pendiente, etc.)",
+            placeholder="ID de estado",
         )
         self.add_item(self.state_id)
 
     async def on_submit(self, interaction: discord.Interaction):
         try:
+            if not self.total.value.isdigit():
+                await interaction.response.send_message(
+                    "El total y el descuento debe ser un número.",
+                    ephemeral=True
+                )
+                return
+            if not self.descuento.value.isdigit():
+                    await interaction.response.send_message(
+                        "El descuento debe ser un porcentaje.",
+                        ephemeral=True
+                    )
+                    return
+            if self.descuento.value > 100 or self.descuento.value < 0:
+                await interaction.response.send_message(
+                    "El descuento es de 0 a 100.",
+                    ephemeral=True
+                )
+                return
+            
+
             # ID del canal donde quieres registrar las ventas (ajusta según tu servidor)
             ventas_channel_id = 1324668889229168691
             ventas_channel = discord.utils.get(interaction.guild.channels, id=ventas_channel_id)
@@ -309,8 +331,11 @@ class RegistrarVentaModal(discord.ui.Modal, title="Registrar Venta"):
                 color=discord.Color.blurple()
             )
             embed.add_field(name="Productos", value=f"```{self.productos.value}```", inline=False)
-            embed.add_field(name="Total", value=f"```{self.total.value}```", inline=True)
             embed.add_field(name="Descuento", value=f"```{self.descuento.value}```", inline=True)
+            if self.descuento.value:
+                embed.add_field(name="Total", value=f"```{self.total.value * (1 - int(self.descuento.value) / 100)}```", inline=True)
+            else:
+                embed.add_field(name="Total", value=f"```{self.total.value}```", inline=True)
             embed.add_field(name="State ID", value=f"```{self.state_id.value}```", inline=False)
             embed.set_author(name=interaction.user.display_name, icon_url=interaction.user.display_avatar.url if interaction.user.display_avatar else None)
             embed.set_footer(text=f"Registrado por ID: {interaction.user.id}")
