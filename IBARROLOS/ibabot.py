@@ -824,25 +824,6 @@ class BotIba(commands.Cog):
         
         await asyncio.sleep(5)
         await Interaction.followup.send(f"Rol {rol.name} eliminado de {miembro.mention} correctamente.", ephemeral=True)
-
-    @commands.command()
-    async def tag(self, ctx, id: str):
-        try:
-            await ctx.send(f"Hola. El canal solicitado es: <#{id}>")
-            await ctx.message.delete()
-        except:
-            await ctx.send("Hola. Me siento mal y no puedo mencionar canales🤮")
-    
-    @commands.command()
-    async def mostrar(self, ctx, texto):
-        if not self.tiene_rol_permiso(ctx.author.id):
-            await Interaction.response.send_message("Acceso denegado.")
-            return
-        try:
-            if texto == "rangosbajos":
-                await ctx.send(rangosBajos)
-        except:
-            print("No Valido")
         
     @commands.command()
     async def md(self, ctx, member: discord.Member, *, message):
