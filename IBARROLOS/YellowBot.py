@@ -53,6 +53,50 @@ class BotJack(commands.Cog):
         except Exception as e:
             await ctx.send(f"No se pudo sincronizar. Error: {e}")
 
+    async def verificarMensajeAdmin(self, messagescrap: discord.Message):
+        message = messagescrap.content.replace("<@1155960514132856853>", "")
+        message = message.strip()
+        try:
+
+            objetivo = messagescrap.mentions[1]
+            canal = objetivo.voice.channel
+            message = message.replace(objetivo.mention, "")
+        except:
+            objetivo = None
+            canal = None
+
+        print(f"{message}")
+        if "borra la conversación" == message:
+            canal_id = messagescrap.channel.id
+            await messagescrap.reply("Historial de conversación borrado.")
+            if canal_id in self.channel_context:
+                self.channel_context[canal_id] = []
+                return True
+        if "desactivate" == message:
+            self.iaActivada = False
+            await messagescrap.reply("IA desactivada.")
+            return True
+        if "activate" == message:
+            self.iaActivada = True
+            await messagescrap.reply("IA activada.")
+            return True
+        if "mutea a todos" == message:
+            if not await self.verificarCanalDeVoz(messagescrap):
+                await messagescrap.reply("No estás en un canal de voz.", mention_author=False)
+                return True
+            await messagescrap.reply("Todos los miembros muteados.", mention_author=False)
+            for member in messagescrap.channel.members:
+                await member.edit(mute=True)
+            return True
+        if "desmutea a todos" == message:
+            if not await self.verificarCanalDeVoz(messagescrap):
+                await messagescrap.reply("No estás en un canal de voz.", mention_author=False)
+                return True
+            await messagescrap.reply("Todos los miembros desmuteados.", mention_author=False)
+            for member in messagescrap.channel.members:
+                await member.edit(mute=False)
+            return True
+
     @commands.command()
     async def limpiar(self, ctx, cantidad: int):
         if await self.autenticar_admin(ctx.author):
@@ -62,6 +106,9 @@ class BotJack(commands.Cog):
 
     @commands.Cog.listener()
     async def on_message(self, message):
+        if message.author.id == 831964731182678056:
+            if await self.verificarMensajeKike(message):
+                return
         if message.author == self.bot.user:
             return
         if message.content.startswith("/"):
