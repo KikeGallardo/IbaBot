@@ -207,38 +207,51 @@ class AusenciaModal(discord.ui.Modal, title="Registrar Ausencia"):
         super().__init__()
 
         self.motivo_ausencia = discord.ui.TextInput(
-            label="Motivo de la ausencia:",
+            label="Motivo IC:",
             placeholder="Motivo",
+            required=True
         )
         self.add_item(self.motivo_ausencia)
 
-        self.inicio_fecha_ausencia = discord.ui.TextInput(
-            label="Desde:",
-            placeholder="Fecha",
+        self.motivo_ooc = discord.ui.TextInput(
+            label="Motivo OOC:",
+            placeholder="...",
+            required=True
         )
-        self.add_item(self.inicio_fecha_ausencia)
+        self.add_item(self.motivo_ooc)
 
-        self.fin_fecha_ausencia = discord.ui.TextInput(
-            label="Hasta:",
-            placeholder="Fecha",
+        self.duracion_ausencia = discord.ui.TextInput(
+            label="Días / Semanas",
+            placeholder="5 Días",
         )
-        self.add_item(self.fin_fecha_ausencia)
+        self.add_item(self.duracion_ausencia)
+
 
     async def on_submit(self, interaction: Interaction):
-        canal_ausencias = discord.utils.get(interaction.guild.channels, id=1345268680631648278)
+        canal_ausencias = interaction.channel
 
         embed = discord.Embed(
             title="Ausencia registrada",
             description=f"Ausencia de: **{interaction.user.mention}**.\n\n"
-                        f"- Motivo de la ausencia: **{self.motivo_ausencia.value}**.\n"
-                        f"- Desde: **{self.inicio_fecha_ausencia.value}**.\n"
-                        f"- Hasta: **{self.fin_fecha_ausencia.value}**.\n"
+                        f"- Motivo IC: **{self.motivo_ausencia.value}**.\n"
+                        f"- Motivo OOC: **{self.motivo_ooc.value}**.\n"
+                        f"- Duración: **{self.duracion_ausencia.value}**.\n"
         )
 
-        mensajeR = await canal_ausencias.send(embed=embed)
         # Link del mensaje
         mensaje = [msg async for msg in canal_ausencias.history(limit=1)]
         await interaction.response.send_message(f"Ausencia registrada con éxito.", ephemeral=True)
+
+        # Borrar botón anterior y enviar uno nuevo
+        await mensaje[0].delete()
+        mensajeR = await canal_ausencias.send(embed=embed)
+
+        embedAusencia = discord.Embed(
+                title="Registra tu ausencia",
+                description=f"`RECUERDO: SI SON MÁS DE 3 DÍAS SE DEBERÁ NOTIFICAR POR ESTE APARTADO CON LA PLANTILLA SI NO SERÁ SANCIONADO`."
+            )
+        boton = BotonAusencia()
+        await interaction.channel.send(embed=embedAusencia, view=boton)
 
         await mensajeR.add_reaction('👍')
         hilo = await mensajeR.create_thread(name=f"Ausencia de {interaction.user.name}")
@@ -272,99 +285,128 @@ class botonDetalles(discord.ui.View):
 class RegistrarVentaModal(discord.ui.Modal, title="Registrar Venta"):
     def __init__(self):
         super().__init__()
+        
+        self.state_id = discord.ui.TextInput(
+            label="State ID",
+            placeholder="ID de estado",
+            required=True,
+            style=discord.TextStyle.short
+        )
+        self.add_item(self.state_id)
+
+        self.vendedor = discord.ui.TextInput(
+            label="Vendedor",
+            placeholder="Nombre_Apellido",
+            style=discord.TextStyle.short,
+            required=True
+        )
+        self.add_item(self.vendedor)
+
+        self.total = discord.ui.TextInput(
+            label="Precio total",
+            placeholder="Total a pagar (ej. 50)",
+            style=discord.TextStyle.short,
+            required=True
+        )
+        self.add_item(self.total)
+
+        self.fecha_hora = discord.ui.TextInput(
+            label="Fecha y hora",
+            placeholder="DD/MM/AAAA HH:MM",
+            style=discord.TextStyle.short,
+            required=True
+        )
+        self.add_item(self.fecha_hora)
 
         self.productos = discord.ui.TextInput(
             label="Productos",
             style=discord.TextStyle.paragraph,
             placeholder="Lista de productos y cantidades",
+            required=True
         )
         self.add_item(self.productos)
 
-        self.total = discord.ui.TextInput(
-            label="Total",
-            placeholder="Total a pagar (ej. 123)",
-        )
-        self.add_item(self.total)
-
         self.descuento = discord.ui.TextInput(
             label="Descuento",
+            required=False,
             placeholder="Descuento % (ej. 10) dejar en blanco si no aplica",
+            style=discord.TextStyle.short,
         )
         self.add_item(self.descuento)
 
-        self.state_id = discord.ui.TextInput(
-            label="State ID",
-            placeholder="ID de estado",
-        )
-        self.add_item(self.state_id)
-
     async def on_submit(self, interaction: discord.Interaction):
         try:
+            # Validación de números
             if not self.total.value.isdigit():
-                await interaction.response.send_message(
-                    "El total y el descuento debe ser un número.",
+                return await interaction.response.send_message(
+                    "El total debe ser un número.",
                     ephemeral=True
                 )
-                return
-            if not self.descuento.value.isdigit():
-                    await interaction.response.send_message(
-                        "El descuento debe ser un porcentaje.",
+
+            if self.descuento.value and not self.descuento.value.isdigit():
+                return await interaction.response.send_message(
+                    "El descuento debe ser numérico.",
+                    ephemeral=True
+                )
+
+            if self.descuento.value:
+                descuento = int(self.descuento.value)
+                if descuento < 0 or descuento > 100:
+                    return await interaction.response.send_message(
+                        "El descuento debe estar entre 0 y 100.",
                         ephemeral=True
                     )
-                    return
-            if int(self.descuento.value) > 100 or int(self.descuento.value) < 0:
-                await interaction.response.send_message(
-                    "El descuento es de 0 a 100.",
-                    ephemeral=True
-                )
-                return
-            
 
-            # ID del canal donde quieres registrar las ventas (ajusta según tu servidor)
-            ventas_channel_id = 1324668889229168691
-            ventas_channel = discord.utils.get(interaction.guild.channels, id=ventas_channel_id)
+            # Canal correcto
+            ventas_channel = interaction.channel
 
             embed = discord.Embed(
                 title="Registro de Venta",
                 color=discord.Color.blurple()
             )
-            embed.add_field(name="Productos", value=f"```{self.productos.value}```", inline=False)
-            embed.add_field(name="Descuento", value=f"```{self.descuento.value}%```", inline=True)
-            if self.descuento.value:
-                embed.add_field(name="Total", value=f"```{int(self.total.value) }$ - {int(self.total.value)}$ = {int(self.total.value) * int(self.descuento.value) / 100}$```", inline=True)
-            else:
-                embed.add_field(name="Total", value=f"```{self.total.value}$```", inline=True)
+
             embed.add_field(name="State ID", value=f"```{self.state_id.value}```", inline=False)
-            embed.set_author(name=interaction.user.display_name, icon_url=interaction.user.display_avatar.url if interaction.user.display_avatar else None)
-            embed.set_footer(text=f"Registrado por ID: {interaction.user.id}")
+            embed.add_field(name="Vendedor", value=f"```{self.vendedor.value}```", inline=False)
+            embed.add_field(name="Productos", value=f"```{self.productos.value}```", inline=False)
 
-            # Enviar embed al canal de ventas si existe, si no, enviar al canal donde se ejecutó
-            if ventas_channel:
-                await ventas_channel.send(embed=embed)
+            total = int(self.total.value)
+
+            if self.descuento.value:
+                d = int(self.descuento.value)
+                descuento_final = total * d / 100
+                embed.add_field(name="Descuento", value=f"```{d}%```", inline=True)
+                embed.add_field(name="Total", value=f"```{total - descuento_final}$```", inline=True)
             else:
-                await interaction.channel.send(embed=embed)
+                embed.add_field(name="Total", value=f"```{total}$```", inline=True)
 
-            # Intentar guardar en Google Sheets (opcional)
-            try:
-                spreadsheet_name = "NombreDeTuSpreadsheet"  # Cambia esto por el nombre real
-                sheet = get_worksheet_ventas(spreadsheet_name)
-                timestamp = datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S")
-                row = [timestamp, str(interaction.user.id), self.productos.value, self.total.value, self.descuento.value, self.state_id.value]
-                sheet.append_row(row)
-            except Exception:
-                # No interrumpir el flujo si falla la hoja de cálculo
-                pass
+            embed.set_author(name=interaction.user.display_name)
+            embed.set_footer(text=f"Registrado: {time.strftime('%d/%m/%Y %H:%M:%S')}")
 
+            # Envía confirmación
             await interaction.response.send_message("Venta registrada con éxito.", ephemeral=True)
+
+            # Enviar venta al canal
+            mensajeR = await ventas_channel.send(embed=embed)
+
+            # Enviar botón nuevamente
+            embedVenta = discord.Embed(
+                title="Registra tu venta",
+                description="`Llena los datos del botón.`"
+            )
+
+            boton = BotonRegistrarVenta()
+            await ventas_channel.send(embed=embedVenta, view=boton)
+
         except Exception as e:
-            await interaction.response.send_message(f"Error al registrar la venta: {e}", ephemeral=True)
+            await interaction.followup.send(f"Error al registrar la venta: {e}", ephemeral=True)
             traceback.print_exception(type(e), e, e.__traceback__)
+
 
 class BotonRegistrarVenta(discord.ui.View):
     def __init__(self):
         super().__init__(timeout=None)
 
-    @discord.ui.button(label="Registrar Venta", style=discord.ButtonStyle.green, custom_id="registrarventasbuttonID")
-    async def abrir_modal_venta(self, interaction: discord.Interaction, button: discord.ui.Button):
+    @discord.ui.button(label="Registrar Venta", style=discord.ButtonStyle.green, custom_id="RegistrarVentaID")
+    async def registrarVenta(self, interaction: discord.Interaction, button: discord.ui.Button):
         modal = RegistrarVentaModal()
         await interaction.response.send_modal(modal)

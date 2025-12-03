@@ -63,7 +63,7 @@ class BotIba(commands.Cog):
             print(f"Error al cargar los datos guardados: {e}")
 
     async def verificarMensajeKike(self, messagescrap: discord.Message):
-        message = messagescrap.content.replace("<@1155960514132856853>", "")
+        message = messagescrap.content.replace("<@1321728047795404881>", "")
         message = message.strip()
         try:
 

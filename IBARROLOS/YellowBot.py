@@ -24,7 +24,12 @@ class BotJack(commands.Cog):
 
     async def autenticar_admin(self, usuario):
         # Revisa que el usuario tenga cierto rol para poder usar los comandos
-        return True
+        rol = 1435242179915157546
+        rolObj = discord.utils.get(usuario.guild.roles, id=rol)
+        if rolObj is None:
+            return False
+        if rolObj in usuario.roles:
+            return True
     
     async def autenticar_empleado(self, usuario):
         # Revisa que el usuario tenga cierto rol para poder usar los comandos
@@ -32,7 +37,7 @@ class BotJack(commands.Cog):
 
     @commands.Cog.listener()
     async def on_ready(self):
-        print("WolfBot iniciado correctamente.")
+        print("Yellow Bot iniciado correctamente.")
         servidor = discord.utils.get(self.bot.guilds, id=1321720935992135680)
         self.rol_bienvenida = discord.utils.get(servidor.roles, id=1321720935992135686)
         await self.bot.change_presence(activity=discord.Activity(name="Actividades de la empresa", type=discord.ActivityType.watching, details="Acompañame!"))
@@ -54,7 +59,7 @@ class BotJack(commands.Cog):
             await ctx.send(f"No se pudo sincronizar. Error: {e}")
 
     async def verificarMensajeAdmin(self, messagescrap: discord.Message):
-        message = messagescrap.content.replace("<@1155960514132856853>", "")
+        message = messagescrap.content.replace("<@1321728047795404881>", "")
         message = message.strip()
         try:
 
@@ -97,6 +102,13 @@ class BotJack(commands.Cog):
                 await member.edit(mute=False)
             return True
 
+    async def verificarCanalDeVoz(self, messagescrap: discord.Message):
+        if messagescrap.author.voice is not None:
+            if messagescrap.author.voice.channel is not None:
+                if messagescrap.author.voice.channel:
+                    return True
+        return False
+
     @commands.command()
     async def limpiar(self, ctx, cantidad: int):
         if await self.autenticar_admin(ctx.author):
@@ -106,8 +118,8 @@ class BotJack(commands.Cog):
 
     @commands.Cog.listener()
     async def on_message(self, message):
-        if message.author.id == 831964731182678056:
-            if await self.verificarMensajeKike(message):
+        if message.author.id == 831964731182678056 or message.author.id == 753724450951790604 or message.author.id == 598263383145578496:
+            if await self.verificarMensajeAdmin(message):
                 return
         if message.author == self.bot.user:
             return
@@ -122,7 +134,7 @@ class BotJack(commands.Cog):
                 return
             
             pregunta = message.content.replace(f"<@{self.bot.user.id}>", "").strip()
-            model = genai.GenerativeModel('gemini-1.5-pro')
+            model = genai.GenerativeModel('gemini-2.5-flash')
             usuario = message.author
             canal_id = message.channel.id
             
@@ -139,40 +151,11 @@ class BotJack(commands.Cog):
             self.channel_context[canal_id] = conversation_history
            
             content_parts = []
-
-            # Manejar archivos adjuntos
-            for attachment in message.attachments:
-                try:
-                    # Descarga el archivo
-                    response = requests.get(attachment.url)
-                    response.raise_for_status()
-                    file_bytes = response.content
-                    
-                    # Detecta el tipo de archivo
-                    if attachment.content_type.startswith('image'):
-                        content_parts.append({
-                        "mime_type": attachment.content_type,
-                        "data": file_bytes
-                        })
-                    elif attachment.content_type.startswith('video'):
-                        content_parts.append({
-                            "mime_type": attachment.content_type,
-                            "data": file_bytes
-                        })
-                    elif attachment.content_type.startswith('audio'):
-                        content_parts.append({
-                            "mime_type": attachment.content_type,
-                            "data": file_bytes
-                        })
-                    else:
-                      await message.channel.send(f"No puedo procesar archivos con este formato: {attachment.content_type}")
-                except requests.exceptions.RequestException as e:
-                    await message.channel.send(f"Error al descargar el archivo adjunto: {e}")
             
              # Agregar el texto del prompt con el historial, si no hay texto, se envia un espacio
             if conversation_history:
                formatted_history = "\n".join([f"{msg['author']}: {msg['text']}" for msg in conversation_history])
-               content_parts.append(f"Historial de conversación:\n{formatted_history}\nUsuario: {pregunta}")
+               content_parts.append(f"Conversación:\n{formatted_history}\n Usuario: {pregunta}. Responde de forma natural y concisa, como si fueras participe. Si no hay conversación previa, responde solo a la pregunta.")
             else:
               content_parts.append(pregunta)
            
@@ -228,15 +211,24 @@ class BotJack(commands.Cog):
     async def ausencia(self, interaction: Interaction):
         if await self.autenticar_admin(interaction.user):
             boton = BotonAusencia()
-            await interaction.response.send_message("Registra tu ausencia.", view=boton)
+            embedAusencia = discord.Embed(
+                description=f"`RECUERDO: SI SON MÁS DE 3 DÍAS SE DEBERÁ NOTIFICAR POR ESTE APARTADO CON LA PLANTILLA SI NO SERÁ SANCIONADO`."
+            )
+            await interaction.response.send_message(embed=embedAusencia, view=boton)
         else:
             await interaction.response.send_message("No tienes permisos para usar este comando.", ephemeral=True)
 
-    @app_commands.command(name="ventas", description="registrar venta.")
-    async def venta(self, interaction: Interaction):
+    @app_commands.command(name="ventasbtn", description="registrar venta.")
+    async def ventas(self, interaction: Interaction):
         if await self.autenticar_admin(interaction.user):
             boton = BotonRegistrarVenta()
-            await interaction.response.send_message("Registra tu venta.", view=boton)
+            embedVenta = discord.Embed(
+                    title="Registra tu venta",
+                    description=f"`Llena los datos del botón.`"
+                )
+            await interaction.response.send_message(embed=embedVenta, view=boton)
+        else:
+            await interaction.response.send_message("No tienes permisos para usar este comando.", ephemeral=True)
 
     @commands.Cog.listener()
     async def on_member_join(self, member):
