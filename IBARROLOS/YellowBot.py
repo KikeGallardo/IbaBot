@@ -155,7 +155,7 @@ class BotJack(commands.Cog):
              # Agregar el texto del prompt con el historial, si no hay texto, se envia un espacio
             if conversation_history:
                formatted_history = "\n".join([f"{msg['author']}: {msg['text']}" for msg in conversation_history])
-               content_parts.append(f"Conversación:\n{formatted_history}\n Usuario: {pregunta}. Responde de forma natural y concisa, como si fueras participe. Si no hay conversación previa, responde solo a la pregunta.")
+               content_parts.append(f"Conversación:\n{formatted_history}\n Usuario: {pregunta}. Responde de forma natural y concisa, como si fueras participe pero manten siempre una posición hostil. Si no hay conversación previa, responde solo a la pregunta.")
             else:
               content_parts.append(pregunta)
            
