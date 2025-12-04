@@ -309,7 +309,7 @@ class RegistrarVentaModal(discord.ui.Modal, title="Registrar Venta"):
 
         self.descuento = discord.ui.TextInput(
             label="Descuento aplicado",
-            placeholder="Descuento (ej. 10.00, dejar en blanco si no aplica)",
+            placeholder="Descuento (ej. 10, dejar en blanco si no aplica)",
             style=discord.TextStyle.short,
             required=False
         )
