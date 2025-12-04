@@ -371,7 +371,7 @@ class BotonRegistrarVenta(discord.ui.View):
     def __init__(self):
         super().__init__(timeout=None)
 
-    @discord.ui.button(label="Registrar una puta venta", style=discord.ButtonStyle.green, custom_id="registrarventasbuttonID")
+    @discord.ui.button(label="Registrar venta", style=discord.ButtonStyle.green, custom_id="registrarventasbuttonID")
     async def abrir_modal_venta(self, interaction: discord.Interaction, button: discord.ui.Button):
         modal = RegistrarVentaModal()
         await interaction.response.send_modal(modal)
