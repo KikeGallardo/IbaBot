@@ -118,8 +118,8 @@ class BotJack(commands.Cog):
             await ctx.send("No tienes permisos para usar este comando.")
 
     @commands.command()
-    async def sensualT(self, ctx):
-        await ctx.send(f"Modo sensual {'activado' if not self.sensual else 'desactivado'}.")
+    async def sensualT(self, ctx: commands.Context):
+        ctx.message.delete()
         self.sensual = not self.sensual
 
     @commands.Cog.listener()
