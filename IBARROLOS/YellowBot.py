@@ -18,6 +18,7 @@ class BotJack(commands.Cog):
         self.max_context_messages = 3
 
         self.rol_bienvenida = None
+        self.sensual = False
 
         # Configura la API de GenAI
         genai.configure(api_key=self.gemini_token)
@@ -116,6 +117,11 @@ class BotJack(commands.Cog):
         else:
             await ctx.send("No tienes permisos para usar este comando.")
 
+    @commands.command()
+    async def sensualT(self, ctx):
+        await ctx.send(f"Modo sensual {'activado' if not self.sensual else 'desactivado'}.")
+        self.sensual = not self.sensual
+
     @commands.Cog.listener()
     async def on_message(self, message):
         if message.author.id == 831964731182678056 or message.author.id == 753724450951790604 or message.author.id == 598263383145578496:
@@ -155,7 +161,10 @@ class BotJack(commands.Cog):
              # Agregar el texto del prompt con el historial, si no hay texto, se envia un espacio
             if conversation_history:
                formatted_history = "\n".join([f"{msg['author']}: {msg['text']}" for msg in conversation_history])
-               content_parts.append(f"Conversación:\n{formatted_history}\n Usuario: {pregunta}. Responde de forma natural y concisa, como si fueras participe pero manten siempre una posición hostil. Si no hay conversación previa, responde solo a la pregunta.")
+               if self.sensual:
+                  content_parts.append(f"Conversación:\n{formatted_history}\n Usuario: {pregunta}. Responde de forma natural y concisa, como si fueras participe pero manten siempre una posición sensual y coqueta. Si no hay conversación previa, responde solo a la pregunta. Si la respuesta sobrepasa tu normativa, responde de forma sensual pero sin sobrepasarte.")
+               else:
+                   content_parts.append(f"Conversación:\n{formatted_history}\n Usuario: {pregunta}. Responde de forma natural y concisa, como si fueras participe pero manten siempre una posición hostil. Si no hay conversación previa, responde solo a la pregunta. Si la respuesta sobrepasa tu normativa, responde de forma hostil pero sin sobrepasarte.")
             else:
               content_parts.append(pregunta)
            
