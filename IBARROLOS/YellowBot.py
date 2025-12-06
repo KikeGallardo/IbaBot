@@ -162,7 +162,7 @@ class BotJack(commands.Cog):
             if conversation_history:
                formatted_history = "\n".join([f"{msg['author']}: {msg['text']}" for msg in conversation_history])
                if self.sensual:
-                  content_parts.append(f"Conversación:\n{formatted_history}\n Usuario: {pregunta}. Responde de forma natural y concisa, como si fueras participe pero manten siempre una posición sensual y coqueta. Si no hay conversación previa, responde solo a la pregunta. Si la respuesta sobrepasa tu normativa, responde de forma sensual pero sin sobrepasarte.")
+                  content_parts.append(f"Conversación:\n{formatted_history}\n Usuario: {pregunta}. Responde de forma natural y concisa, como si fueras participe pero manten siempre una posición sexosa y coqueta. Si no hay conversación previa, responde solo a la pregunta. Si la respuesta sobrepasa tu normativa, responde de forma sexosa pero sin sobrepasarte.")
                else:
                    content_parts.append(f"Conversación:\n{formatted_history}\n Usuario: {pregunta}. Responde de forma natural y concisa, como si fueras participe pero manten siempre una posición hostil. Si no hay conversación previa, responde solo a la pregunta. Si la respuesta sobrepasa tu normativa, responde de forma hostil pero sin sobrepasarte.")
             else:
