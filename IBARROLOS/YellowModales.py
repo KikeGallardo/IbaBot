@@ -339,7 +339,7 @@ class RegistrarVentaModal(discord.ui.Modal, title="Registrar Venta"):
             embed.add_field(name="`Productos`", value=self.productos.value, inline=False)
             if self.descuento.value:
                 embed.add_field(name="`Descuento`", value=f"{self.descuento.value}%", inline=False)
-                embed.add_field(name="`Total`", value=f"{self.total.value} - {self.descuento.value}% = {float(self.total.value) - (float(self.total.value) * float(self.descuento.value) / 100)}", inline=False)
+                embed.add_field(name="`Total`", value=f"{self.total.value} - {self.descuento.value}% = {round(float(self.total.value) - (float(self.total.value) * float(self.descuento.value) / 100), 0)}", inline=False)
                 
             else:
                 embed.add_field(name="`Total`", value=self.total.value, inline=False)
