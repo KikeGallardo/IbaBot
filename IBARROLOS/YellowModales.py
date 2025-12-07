@@ -375,3 +375,53 @@ class BotonRegistrarVenta(discord.ui.View):
     async def abrir_modal_venta(self, interaction: discord.Interaction, button: discord.ui.Button):
         modal = RegistrarVentaModal()
         await interaction.response.send_modal(modal)
+
+class EmbedModal(discord.ui.Modal, title="Crear Embed"):
+    def __init__(self):
+        super().__init__()
+
+        self.titulo_embed = discord.ui.TextInput(
+            label="Título del Embed:",
+            placeholder="Título",
+            required=True
+        )
+        self.add_item(self.titulo_embed)
+
+        self.contenido_embed = discord.ui.TextInput(
+            label="Contenido del Embed:",
+            placeholder="Contenido",
+            required=True
+        )
+        self.add_item(self.contenido_embed)
+
+        self.color_embed = discord.ui.TextInput(
+            label="Color del Embed (en hexadecimal, ej. #FF5733):",
+            placeholder="#FFFF00",
+            required=False
+        )
+
+        self.footer_embed = discord.ui.TextInput(
+            label="Pie de página del Embed (opcional):",
+            placeholder="Pie de página",
+            required=False
+        )
+        self.add_item(self.footer_embed)
+
+    async def on_submit(self, interaction: Interaction):
+        try:
+            embed = discord.Embed(
+                title=self.titulo_embed.value,
+                description=self.contenido_embed.value,
+                color=discord.Color.from_str(self.color_embed.value) if self.color_embed.value else discord.Color.blue()
+            )
+            if self.footer_embed.value:
+                embed.set_footer(text=self.footer_embed.value)
+            await interaction.response.send_message(embed=embed)
+
+        except Exception as e:
+            await interaction.response.send_message(f"Error al crear el embed: {e}, linea: {e.__traceback__.tb_lineno}", ephemeral=True)
+            traceback.print_exception(type(e), e, e.__traceback__)
+    
+    async def on_error(self, interaction: discord.Interaction, error: Exception) -> None:
+        await interaction.response.send_message('Oops! Un error.', ephemeral=True)
+        traceback.print_exception(type(error), error, error.__traceback__)

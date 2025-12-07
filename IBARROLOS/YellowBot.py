@@ -124,6 +124,17 @@ class BotJack(commands.Cog):
         ctx.message.delete()
         self.sensual = not self.sensual
 
+    @app_commands.command(name="embed", description="Envia el mensaje al bot que este cree un embed en el canal.")
+    async def embed(self, interaction: discord.Interaction):
+        if not await self.autenticar_admin(interaction.user):
+            await interaction.response.send_message("No tienes permisos para usar este comando.", ephemeral=True)
+            return
+        try:
+            modal = EmbedModal()
+            await interaction.response.send_modal(modal)
+        except asyncio.TimeoutError:
+            await interaction.channel.send("Tiempo de espera agotado. Por favor, intenta de nuevo.")
+
     @commands.Cog.listener()
     async def on_message(self, message):
         if message.author.id == 831964731182678056 or message.author.id == 753724450951790604 or message.author.id == 598263383145578496:
@@ -249,28 +260,3 @@ class BotJack(commands.Cog):
         print(f"Nuevo miembro: {member.name}")
         await canal.send(embed=embed)
         await member.add_roles(self.rol_bienvenida)
-
-    @discord.app_commands.command(name="embed", description="Envia el mensaje al bot que este cree un embed en el canal.")
-    async def embed(self, interaction: discord.Interaction):
-        if not await self.autenticar_admin(interaction.user):
-            await interaction.response.send_message("No tienes permisos para usar este comando.", ephemeral=True)
-            return
-        md = await interaction.user.send("¡Bienvenido! Por favor, envíame el titulo del embed, y en otro mensaje el contenido! NO USAR EMOJIS NITRO. SOLO LOS ORIGINALES!")
-        await interaction.response.send_message(f"¡Listo! Revisa tus mensajes privados. {md.jump_url}", ephemeral=True)
-        try:
-            def check(m):
-                return m.author == interaction.user and m.channel == interaction.user.dm_channel
-            titulo = await self.bot.wait_for('message', check=check, timeout=60)
-            await interaction.user.send("¡Listo! Ahora envíame el contenido del embed.")
-            message = await self.bot.wait_for('message', check=check, timeout=60)
-            await interaction.user.send("¡Gracias! Creando embed...")
-            embed = discord.Embed(title=titulo.content,description=message.content, color=discord.Color.green())
-            await interaction.channel.send(embed=embed)
-            await titulo.delete()
-            await message.delete()
-        
-        except asyncio.TimeoutError:
-            await interaction.channel.send("Tiempo de espera agotado. Por favor, intenta de nuevo.")
-        
-
-        
