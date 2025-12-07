@@ -326,6 +326,21 @@ class RegistrarVentaModal(discord.ui.Modal, title="Registrar Venta"):
 
     async def on_submit(self, interaction: discord.Interaction):
         try:
+            if self.descuento.value:
+                # Validar que el descuento sea un número válido
+                try:
+                    descuento_valor = float(self.descuento.value)
+                    cantidadDescontada = int(float(self.total.value) * float(self.descuento.value) / 100)
+                    totalFinal = int(float(self.total.value) - cantidadDescontada)
+                    if descuento_valor < 0 or descuento_valor > 100:
+                        raise ValueError("El descuento debe estar entre 0 y 100.")
+                except ValueError:
+                    await interaction.response.send_message("El valor de descuento no es válido. Por favor, ingresa un porcentaje entre 0 y 100.", ephemeral=True)
+                    return
+                except Exception as e:
+                    await interaction.response.send_message(f"Error al procesar el descuento: {e}", ephemeral=True)
+                    return
+            
             vendedor = interaction.user.display_name
             # ID del canal donde quieres registrar las ventas (ajusta según tu servidor)
             ventas_channel = interaction.channel
@@ -338,8 +353,8 @@ class RegistrarVentaModal(discord.ui.Modal, title="Registrar Venta"):
             embed.add_field(name="`State ID`", value=self.state_id.value, inline=False)
             embed.add_field(name="`Productos`", value=self.productos.value, inline=False)
             if self.descuento.value:
-                embed.add_field(name="`Descuento`", value=f"{self.descuento.value}%", inline=False)
-                embed.add_field(name="`Total`", value=f"{self.total.value} - {self.descuento.value}% = {round(float(self.total.value) - (float(self.total.value) * float(self.descuento.value) / 100), 0)}", inline=False)
+                embed.add_field(name="`Descuento`", value=f"{self.descuento.value}% = {cantidadDescontada}", inline=False)
+                embed.add_field(name="`Total`", value=f"{self.total.value} - {self.descuento.value}% = {totalFinal}", inline=False)
                 
             else:
                 embed.add_field(name="`Total`", value=self.total.value, inline=False)
