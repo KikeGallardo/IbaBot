@@ -50,8 +50,9 @@ class BotJack(commands.Cog):
         self.bot.add_view(NuevoTicket())
         self.bot.add_view(BotonAusencia())
         self.bot.add_view(botonDetalles())
-        self.bot.add_view(cerrarticket())
+        self.bot.add_view(CerrarTicket())
         self.bot.add_view(BotonRegistrarVenta())
+        self.bot.add_view(EmbedModal())
         
     @commands.command()
     async def sync(self, ctx):
