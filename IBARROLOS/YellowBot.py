@@ -231,7 +231,7 @@ class BotJack(commands.Cog):
     async def tickets(self, interaction: Interaction):
         if await self.autenticar_admin(interaction.user):
             view = NuevoTicket()
-            embed = discord.Embed(title="¡Bienvenido al Buzón de Fire Wolf!", description="Por favor, abre un ticket para ser atendido.", color=discord.Color.green())
+            embed = discord.Embed(title="¡Bienvenido al Buzón de Yellow Jack!", description="Por favor, abre un ticket para ser atendido.", color=discord.Color.green())
             await interaction.response.send_message(embed=embed,view=view)
         else:
             await interaction.response.send_message("No tienes permisos para usar este comando.", ephemeral=True)
