@@ -134,6 +134,12 @@ class BotJack(commands.Cog):
             await interaction.response.send_modal(modal)
         except asyncio.TimeoutError:
             await interaction.channel.send("Tiempo de espera agotado. Por favor, intenta de nuevo.")
+    
+    @app_commands.command(name="tickets", description="boton para abrir tickets")
+    async def tickets(self, interaction: Interaction):
+        view = NuevoTicket()
+        embed = discord.Embed(title="¡Bienvenido al Buzón del Yellow Jack!", description="Por favor, abre un ticket para ser atendido.", color=discord.Color.green())
+        await interaction.response.send_message(embed=embed,view=view)
 
     @commands.Cog.listener()
     async def on_message(self, message):

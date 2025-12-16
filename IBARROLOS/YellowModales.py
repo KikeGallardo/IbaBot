@@ -46,32 +46,29 @@ class ModalTicket(discord.ui.Modal, title="Registrar Ticket"):
         super().__init__()
 
         self.tema_ticket = discord.ui.TextInput(
-            label="Tema: ",
-            placeholder="Tema",
+            label="Asunto: ",
+            placeholder="asunto del ticket",
+            required=True
         )
         self.add_item(self.tema_ticket)
 
         self.nombre_cliente = discord.ui.TextInput(
             label="Nombre:",
             placeholder="Nombre",
+            required=True
         )
         self.add_item(self.nombre_cliente)
 
         self.telefono_cliente = discord.ui.TextInput(
             label="Número de telefono:",
             placeholder="Teléfono",
+            required=False
         )
         self.add_item(self.telefono_cliente)
 
-        self.placa_cliente = discord.ui.TextInput(
-            label="Rango:",
-            placeholder="Rango",
-        )
-        self.add_item(self.placa_cliente)
-
     async def on_submit(self, interaction: Interaction):
         try:
-            categoriaTickets = discord.utils.get(interaction.guild.categories, id=1345293557942063135)
+            categoriaTickets = discord.utils.get(interaction.guild.categories, id=1450563442904797345)
 
             await interaction.response.send_message("Abriendo ticket...", ephemeral=True)
             usuario = interaction.user
@@ -85,11 +82,10 @@ class ModalTicket(discord.ui.Modal, title="Registrar Ticket"):
             )
             embed.add_field(name="Nombre", value=f"```{self.nombre_cliente.value}```", inline=False)
             embed.add_field(name="Teléfono", value=f"```{self.telefono_cliente.value}```", inline=False)
-            embed.add_field(name="Rango", value=f"```{self.placa_cliente.value}```", inline=False)
-            embed.add_field(name="Tema", value=f"```{self.tema_ticket.value}```", inline=False)
+            embed.add_field(name="Asunto", value=f"```{self.tema_ticket.value}```", inline=False)
             embed.set_footer(text=f"ID: {usuario.id}")
 
-            await ticket.send(embed=embed, view=cerrarticket())
+            await ticket.send(embed=embed, view=CerrarTicket())
 
             await interaction.edit_original_response(content=f"{usuario.mention} ha sido registrado con éxito a las <t:{hora_fichaje_discord}:f>.\n# {ticket.jump_url}")
             
@@ -103,7 +99,7 @@ class ModalTicket(discord.ui.Modal, title="Registrar Ticket"):
         await interaction.response.send_message('Oops! Un error.', ephemeral=True)
         traceback.print_exception(type(error), error, error.__traceback__)
 
-class cerrarticket(discord.ui.View):
+class CerrarTicket(discord.ui.View):
     def __init__(self):
         super().__init__(timeout=None)
 
@@ -120,7 +116,7 @@ class cerrarticket(discord.ui.View):
 
             await interaction.response.defer(thinking=True, ephemeral=True)
             channel = interaction.channel
-            send_channel_id = 1345309110731673692
+            send_channel_id = 1450568482725826670
             send_channel = discord.utils.get(interaction.guild.channels, id=send_channel_id)
 
             # HTML Base con estilos mejorados
@@ -440,3 +436,4 @@ class EmbedModal(discord.ui.Modal, title="Crear Embed"):
     async def on_error(self, interaction: discord.Interaction, error: Exception) -> None:
         await interaction.response.send_message('Oops! Un error.', ephemeral=True)
         traceback.print_exception(type(error), error, error.__traceback__)
+
