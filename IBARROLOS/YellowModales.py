@@ -23,11 +23,11 @@ def get_worksheet(sheet_name):
 class FichajeView(discord.ui.View):
     def __init__(self):
         super().__init__(timeout=None)
-
     # Botón de registro
     @discord.ui.button(label="Entrar de servicio", style=discord.ButtonStyle.green, custom_id="fichajeinicialbuttonID")
     async def fichajeinicial(self, interaction: discord.Interaction, button: discord.ui.Button):
         try:
+            await interaction.response.send_message("Registrando fichaje...", ephemeral=True)
             # Verificar que el fichaje no haya sido iniciado
             try:
                 sheet = get_worksheet('Fichaje Yellow Jack')
@@ -35,13 +35,12 @@ class FichajeView(discord.ui.View):
                 usuario = interaction.user
                 fichaje_iniciado = any(record['Usuario'] == usuario.nick and record['Estado'] == 'INICIADO' for record in records)
                 if fichaje_iniciado:
-                    await interaction.response.send_message(f"{usuario.mention}, ya tienes un fichaje iniciado.", ephemeral=True)
+                    await interaction.edit_original_response(f"{usuario.mention}, ya tienes un fichaje iniciado.", ephemeral=True)
                     return
             except Exception as e:
-                await interaction.response.send_message(f"Error al verificar el fichaje existente: {e}", ephemeral=True)
+                await interaction.edit_original_response(f"Error al verificar el fichaje existente: {e}", ephemeral=True)
                 traceback.print_exception(type(e), e, e.__traceback__)
                 return
-            await interaction.response.send_message("Registrando fichaje...", ephemeral=True)
             usuario = interaction.user
             hora_fichaje_discord = int(time.time())
             hora_fichaje = time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(hora_fichaje_discord))
@@ -50,7 +49,11 @@ class FichajeView(discord.ui.View):
 
             # Obtener la hoja de cálculo y registrar los datos
             sheet = get_worksheet('Fichaje Yellow Jack')
-            sheet.append_row([usuario.nick, hora_fichaje_gmt1, "INICIADO", hora_fichaje_discord])
+            sheet.append_row(
+            [usuario.nick, hora_fichaje_gmt1, "INICIADO", hora_fichaje_discord],
+            value_input_option="RAW",
+            insert_data_option="INSERT_ROWS"
+)
 
             # Enviar mensaje de confirmación
             await interaction.edit_original_response(content=f"{usuario.mention} ha sido registrado con éxito a las <t:{hora_fichaje_discord}:f>.")
@@ -62,15 +65,15 @@ class FichajeView(discord.ui.View):
     @discord.ui.button(label="Salir de servicio", style=discord.ButtonStyle.red, custom_id="fichajefinalbuttonID")
     async def fichajefinal(self, interaction: discord.Interaction, button: discord.ui.Button):
         try:
+            await interaction.response.send_message("Finalizando fichaje...", ephemeral=True)
             # Verificar que el fichaje haya sido iniciado
             sheet = get_worksheet('Fichaje Yellow Jack')
             records = sheet.get_all_records()
             usuario = interaction.user
             fichaje_iniciado = any(record['Usuario'] == usuario.nick and record['Estado'] == 'INICIADO' for record in records)
             if not fichaje_iniciado:
-                await interaction.response.send_message(f"{usuario.mention}, no tienes un fichaje iniciado para finalizar.", ephemeral=True)
+                await interaction.edit_original_response(f"{usuario.mention}, no tienes un fichaje iniciado para finalizar.", ephemeral=True)
                 return
-            await interaction.response.send_message("Finalizando fichaje...", ephemeral=True)
             usuario = interaction.user
             hora_fichaje_cerrado_discord = int(time.time())
             canal_log = discord.utils.get(interaction.guild.channels, id=1322849351285997578)
@@ -102,10 +105,15 @@ class FichajeView(discord.ui.View):
             else:
                 await usuario.send(f"No se encontró un fichaje de inicio para {usuario.mention}.")
 
-            # Obtener la hoja de cálculo y registrar los datos
+            # Edita la fila con los datos de cierre para añadir la hora de cierre y el tiempo trabajado
             try:
-                sheet = get_worksheet('Fichaje Yellow Jack')
-                sheet.append_row([usuario.nick, hora_fichaje_cerrado_gmt1, "FINALIZADO", hora_fichaje_cerrado_discord, tiempo_trabajado_formateado])
+                cell = sheet.find(str(inicio_fichaje))
+                if cell:
+                    row_number = cell.row
+                    sheet.update_cell(row_number, 6, hora_fichaje_cerrado_gmt1)
+                    sheet.update_cell(row_number, 5, tiempo_trabajado_formateado)
+                else:
+                    await usuario.send(f"No se encontró un fichaje de inicio para {usuario.mention} al actualizar el cierre.")
             except Exception as e:
                 await usuario.send(f"Error al registrar el fichaje de cierre para {usuario.mention}: {e}")
                 traceback.print_exception(type(e), e, e.__traceback__)
