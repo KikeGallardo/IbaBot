@@ -41,7 +41,6 @@ class BotJack(commands.Cog):
         self.rol_bienvenida = discord.utils.get(servidor.roles, id=1321720935992135686)
         await self.bot.change_presence(activity=discord.Activity(name="Actividades de la empresa", type=discord.ActivityType.watching, details="Acompañame!"))
         self.canalVentas = discord.utils.get(servidor.channels, id=1324668889229168691)
-
         self.bot.add_view(NuevoTicket())
         self.bot.add_view(BotonAusencia())
         self.bot.add_view(botonDetalles())
@@ -155,6 +154,19 @@ class BotJack(commands.Cog):
             return
         if message.author.bot:
             return
+        
+        # Enviar botones de fichajes si el mensaje es en el canal de fichajes y borrar el mensaje anterior del bot
+        if message.channel.id == 1435233202552836116:
+            # Buscar el ultimo mensaje del bot en el canal
+            async for msg in message.channel.history(limit=5):
+                if msg.author == self.bot.user:
+                    await msg.delete()
+                    break
+            view = FichajeView()
+            await message.channel.send("Utiliza los botones para registrar tu entrada o salida de servicio.", view=view)
+            return
+
+
         if self.bot.user.mentioned_in(message):
             if message.mention_everyone:
                 return

@@ -45,10 +45,12 @@ class FichajeView(discord.ui.View):
             usuario = interaction.user
             hora_fichaje_discord = int(time.time())
             hora_fichaje = time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(hora_fichaje_discord))
+            # Hora a GMT +1 
+            hora_fichaje_gmt1 = datetime.utcfromtimestamp(hora_fichaje_discord + 3600).strftime('%Y-%m-%d %H:%M:%S')
 
             # Obtener la hoja de cálculo y registrar los datos
             sheet = get_worksheet('Fichaje Yellow Jack')
-            sheet.append_row([usuario.nick, hora_fichaje, "INICIADO", hora_fichaje_discord])
+            sheet.append_row([usuario.nick, hora_fichaje_gmt1, "INICIADO", hora_fichaje_discord])
 
             # Enviar mensaje de confirmación
             await interaction.edit_original_response(content=f"{usuario.mention} ha sido registrado con éxito a las <t:{hora_fichaje_discord}:f>.")
@@ -73,6 +75,8 @@ class FichajeView(discord.ui.View):
             hora_fichaje_cerrado_discord = int(time.time())
             canal_log = discord.utils.get(interaction.guild.channels, id=1322849351285997578)
             hora_fichaje_cerrado = time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(hora_fichaje_cerrado_discord))
+            # Hora a GMT +1 
+            hora_fichaje_cerrado_gmt1 = datetime.utcfromtimestamp(hora_fichaje_cerrado_discord + 3600).strftime('%Y-%m-%d %H:%M:%S')
 
             # Calculo de tiempo total trabajado
             sheet = get_worksheet('Fichaje Yellow Jack')
@@ -101,7 +105,7 @@ class FichajeView(discord.ui.View):
             # Obtener la hoja de cálculo y registrar los datos
             try:
                 sheet = get_worksheet('Fichaje Yellow Jack')
-                sheet.append_row([usuario.nick, hora_fichaje_cerrado, "FINALIZADO", hora_fichaje_cerrado_discord, tiempo_trabajado_formateado])
+                sheet.append_row([usuario.nick, hora_fichaje_cerrado_gmt1, "FINALIZADO", hora_fichaje_cerrado_discord, tiempo_trabajado_formateado])
             except Exception as e:
                 await usuario.send(f"Error al registrar el fichaje de cierre para {usuario.mention}: {e}")
                 traceback.print_exception(type(e), e, e.__traceback__)
