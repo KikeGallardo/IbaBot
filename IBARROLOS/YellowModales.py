@@ -22,7 +22,7 @@ def get_worksheet(sheet_name):
 
 class FichajeView(discord.ui.View):
     def __init__(self):
-        super().__init__()
+        super().__init__(timeout=None)
 
     # Botón de registro
     @discord.ui.button(label="Entrar de servicio", style=discord.ButtonStyle.green, custom_id="fichajeinicialbuttonID")
