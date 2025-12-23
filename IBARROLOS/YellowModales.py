@@ -9,8 +9,7 @@ from oauth2client.service_account import ServiceAccountCredentials
 from datetime import datetime
 
 def authenticate_google_sheets():
-    scope = ["https://spreadsheets.google.com/feeds", "https://www.googleapis.com/auth/spreadsheets",
-             "https://www.googleapis.com/auth/drive"]
+    scope = ["https://spreadsheets.google.com/feeds", "https://www.googleapis.com/auth/spreadsheets", "https://www.googleapis.com/auth/drive"]
     creds = ServiceAccountCredentials.from_json_keyfile_name("Credenciales.json", scope)
     client = gspread.authorize(creds)
     return client
@@ -21,10 +20,104 @@ def get_worksheet(sheet_name):
     sheet = client.open(sheet_name).worksheet('FICHAJE')  # Cambiado para acceder a la hoja con nombre específico
     return sheet
 
-def get_worksheet_ventas(sheet_name):
-    client = authenticate_google_sheets()
-    sheet = client.open(sheet_name).worksheet('VENTAS')  # Cambiado para acceder a la hoja con nombre específico
-    return sheet
+class FichajeView(discord.ui.View):
+    def __init__(self):
+        super().__init__()
+
+    # Botón de registro
+    @discord.ui.button(label="Entrar de servicio", style=discord.ButtonStyle.green, custom_id="fichajeinicialbuttonID")
+    async def fichajeinicial(self, interaction: discord.Interaction, button: discord.ui.Button):
+        try:
+            # Verificar que el fichaje no haya sido iniciado
+            try:
+                sheet = get_worksheet('Fichaje Yellow Jack')
+                records = sheet.get_all_records()
+                usuario = interaction.user
+                fichaje_iniciado = any(record['Usuario'] == usuario.nick and record['Estado'] == 'INICIADO' for record in records)
+                if fichaje_iniciado:
+                    await interaction.response.send_message(f"{usuario.mention}, ya tienes un fichaje iniciado.", ephemeral=True)
+                    return
+            except Exception as e:
+                await interaction.response.send_message(f"Error al verificar el fichaje existente: {e}", ephemeral=True)
+                traceback.print_exception(type(e), e, e.__traceback__)
+                return
+            await interaction.response.send_message("Registrando fichaje...", ephemeral=True)
+            usuario = interaction.user
+            hora_fichaje_discord = int(time.time())
+            hora_fichaje = time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(hora_fichaje_discord))
+
+            # Obtener la hoja de cálculo y registrar los datos
+            sheet = get_worksheet('Fichaje Yellow Jack')
+            sheet.append_row([usuario.nick, hora_fichaje, "INICIADO", hora_fichaje_discord])
+
+            # Enviar mensaje de confirmación
+            await interaction.edit_original_response(content=f"{usuario.mention} ha sido registrado con éxito a las <t:{hora_fichaje_discord}:f>.")
+            
+        except Exception as e:
+            await interaction.followup.send(f"Error al registrar el fichaje: {e}", ephemeral=True)
+            traceback.print_exception(type(e), e, e.__traceback__)
+
+    @discord.ui.button(label="Salir de servicio", style=discord.ButtonStyle.red, custom_id="fichajefinalbuttonID")
+    async def fichajefinal(self, interaction: discord.Interaction, button: discord.ui.Button):
+        try:
+            # Verificar que el fichaje haya sido iniciado
+            sheet = get_worksheet('Fichaje Yellow Jack')
+            records = sheet.get_all_records()
+            usuario = interaction.user
+            fichaje_iniciado = any(record['Usuario'] == usuario.nick and record['Estado'] == 'INICIADO' for record in records)
+            if not fichaje_iniciado:
+                await interaction.response.send_message(f"{usuario.mention}, no tienes un fichaje iniciado para finalizar.", ephemeral=True)
+                return
+            await interaction.response.send_message("Finalizando fichaje...", ephemeral=True)
+            usuario = interaction.user
+            hora_fichaje_cerrado_discord = int(time.time())
+            canal_log = discord.utils.get(interaction.guild.channels, id=1322849351285997578)
+            hora_fichaje_cerrado = time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(hora_fichaje_cerrado_discord))
+
+            # Calculo de tiempo total trabajado
+            sheet = get_worksheet('Fichaje Yellow Jack')
+            records = sheet.get_all_records()
+            inicio_fichaje = None
+            for record in records:
+                if record['Usuario'] == usuario.nick and record['Estado'] == 'INICIADO':
+                    inicio_fichaje = record['Hora Fichaje Discord']
+                    break
+            if inicio_fichaje:
+                tiempo_trabajado_segundos = hora_fichaje_cerrado_discord - inicio_fichaje
+                horas, resto = divmod(tiempo_trabajado_segundos, 3600)
+                minutos, segundos = divmod(resto, 60)
+                tiempo_trabajado_formateado = f"{horas}h {minutos}m {segundos}s"
+                await usuario.send(f"{usuario.mention} ha trabajado un total de {tiempo_trabajado_formateado}.")
+
+            # Cambiar el anterior INICIADO a CONCLUIDO
+            if inicio_fichaje:
+                cell = sheet.find(str(inicio_fichaje))
+                if cell:
+                    row_number = cell.row
+                    sheet.update_cell(row_number, 3, "CONCLUIDO")
+            else:
+                await usuario.send(f"No se encontró un fichaje de inicio para {usuario.mention}.")
+
+            # Obtener la hoja de cálculo y registrar los datos
+            try:
+                sheet = get_worksheet('Fichaje Yellow Jack')
+                sheet.append_row([usuario.nick, hora_fichaje_cerrado, "FINALIZADO", hora_fichaje_cerrado_discord, tiempo_trabajado_formateado])
+            except Exception as e:
+                await usuario.send(f"Error al registrar el fichaje de cierre para {usuario.mention}: {e}")
+                traceback.print_exception(type(e), e, e.__traceback__)
+                return
+
+            # Enviar mensaje de confirmación
+            await interaction.edit_original_response(content=f"{usuario.mention} ha finalizado su servicio a las <t:{hora_fichaje_cerrado_discord}:f>.")
+
+            # Verificar si el canal de log está disponible
+            if canal_log:
+                await canal_log.send(f"{usuario.mention} Finalizó su servicio: <t:{hora_fichaje_cerrado_discord}:f>.")
+            else:
+                print("Canal de log no encontrado.")
+        except Exception as e:
+            await interaction.followup.send(f"Error al finalizar el fichaje: {e}", ephemeral=True)
+            traceback.print_exception(type(e), e, e.__traceback__)
 
 class NuevoTicket(discord.ui.View):
     def __init__(self):
@@ -74,7 +167,7 @@ class ModalTicket(discord.ui.Modal, title="Registrar Ticket"):
             usuario = interaction.user
             hora_fichaje_discord = int(time.time())
 
-            ticket = await interaction.guild.create_text_channel(name=f"ticket-{usuario.name}", category=categoriaTickets)
+            ticket = await interaction.guild.create_text_channel(name=f"ticket-{usuario.nick}", category=categoriaTickets)
             embed = discord.Embed(
                 title="Ticket de soporte",
                 description=f"Ticket creado por: **{usuario.mention}** por favor, espera a que se te atienda.",

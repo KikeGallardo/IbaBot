@@ -33,10 +33,6 @@ class BotJack(commands.Cog):
             if rolObj in usuario.roles:
                 return True
         return False
-    
-    async def autenticar_empleado(self, usuario):
-        # Revisa que el usuario tenga cierto rol para poder usar los comandos
-        return True
 
     @commands.Cog.listener()
     async def on_ready(self):
@@ -45,7 +41,6 @@ class BotJack(commands.Cog):
         self.rol_bienvenida = discord.utils.get(servidor.roles, id=1321720935992135686)
         await self.bot.change_presence(activity=discord.Activity(name="Actividades de la empresa", type=discord.ActivityType.watching, details="Acompañame!"))
         self.canalVentas = discord.utils.get(servidor.channels, id=1324668889229168691)
-        fichasC = discord.utils.get(servidor.channels, id=1321720936529006658)
 
         self.bot.add_view(NuevoTicket())
         self.bot.add_view(BotonAusencia())
@@ -53,6 +48,8 @@ class BotJack(commands.Cog):
         self.bot.add_view(CerrarTicket())
         self.bot.add_view(BotonRegistrarVenta())
         self.bot.add_view(EmbedModal())
+        self.bot.add_view(FichajeView())
+        self.bot.add_view(ModalTicket())
         
     @commands.command()
     async def sync(self, ctx):
@@ -141,6 +138,11 @@ class BotJack(commands.Cog):
         view = NuevoTicket()
         embed = discord.Embed(title="¡Bienvenido al Buzón del Yellow Jack!", description="Por favor, abre un ticket para ser atendido.", color=discord.Color.green())
         await interaction.response.send_message(embed=embed,view=view)
+
+    @app_commands.command(name="fichajes", description="boton para fichar entrada y salida")
+    async def fichajes(self, interaction: Interaction):
+        view = FichajeView()
+        await interaction.response.send_message(view=view)
 
     @commands.Cog.listener()
     async def on_message(self, message):
