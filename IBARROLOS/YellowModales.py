@@ -94,7 +94,6 @@ class FichajeView(discord.ui.View):
                 horas, resto = divmod(tiempo_trabajado_segundos, 3600)
                 minutos, segundos = divmod(resto, 60)
                 tiempo_trabajado_formateado = f"{horas}h {minutos}m {segundos}s"
-                await usuario.send(f"{usuario.mention} ha trabajado un total de {tiempo_trabajado_formateado}.")
 
             # Cambiar el anterior INICIADO a CONCLUIDO
             if inicio_fichaje:
@@ -102,9 +101,7 @@ class FichajeView(discord.ui.View):
                 if cell:
                     row_number = cell.row
                     sheet.update_cell(row_number, 3, "CONCLUIDO")
-            else:
-                await usuario.send(f"No se encontró un fichaje de inicio para {usuario.mention}.")
-
+            
             # Edita la fila con los datos de cierre para añadir la hora de cierre y el tiempo trabajado
             try:
                 cell = sheet.find(str(inicio_fichaje))
@@ -113,14 +110,15 @@ class FichajeView(discord.ui.View):
                     sheet.update_cell(row_number, 6, hora_fichaje_cerrado_gmt1)
                     sheet.update_cell(row_number, 5, tiempo_trabajado_formateado)
                 else:
-                    await usuario.send(f"No se encontró un fichaje de inicio para {usuario.mention} al actualizar el cierre.")
+                    await interaction.edit_original_response(f"No se encontró un fichaje de inicio para {usuario.mention} al actualizar el cierre.")
+                    return
             except Exception as e:
-                await usuario.send(f"Error al registrar el fichaje de cierre para {usuario.mention}: {e}")
+                await interaction.edit_original_response(f"Error al registrar el fichaje de cierre para {usuario.mention}: {e}")
                 traceback.print_exception(type(e), e, e.__traceback__)
                 return
 
             # Enviar mensaje de confirmación
-            await interaction.edit_original_response(content=f"{usuario.mention} ha finalizado su servicio a las <t:{hora_fichaje_cerrado_discord}:f>.")
+            await interaction.edit_original_response(content=f"{usuario.mention} ha finalizado su servicio a las <t:{hora_fichaje_cerrado_discord}:f>. {usuario.mention} has trabajado un total de {tiempo_trabajado_formateado}.")
 
             # Verificar si el canal de log está disponible
             if canal_log:
