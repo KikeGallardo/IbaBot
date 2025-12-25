@@ -7,6 +7,8 @@ import time
 import gspread
 from oauth2client.service_account import ServiceAccountCredentials
 from datetime import datetime
+from gspread.exceptions import APIError
+
 
 def authenticate_google_sheets():
     scope = ["https://spreadsheets.google.com/feeds", "https://www.googleapis.com/auth/spreadsheets", "https://www.googleapis.com/auth/drive"]
@@ -15,10 +17,17 @@ def authenticate_google_sheets():
     return client
 
 # Abre la hoja de cálculo de Google Sheets
-def get_worksheet(sheet_name):
+def get_worksheet(sheet_name, retries=3, delay=2):
     client = authenticate_google_sheets()
-    sheet = client.open(sheet_name).worksheet('FICHAJE')  # Cambiado para acceder a la hoja con nombre específico
-    return sheet
+    for attempt in range(retries):
+        try:
+            sheet = client.open(sheet_name).worksheet('FICHAJE')
+            return sheet
+        except APIError as e:
+            if e.response.status_code == 503 and attempt < retries - 1:
+                time.sleep(delay)
+            else:
+                raise
 
 class FichajeView(discord.ui.View):
     def __init__(self):
@@ -48,7 +57,6 @@ class FichajeView(discord.ui.View):
             hora_fichaje_gmt1 = datetime.utcfromtimestamp(hora_fichaje_discord + 3600).strftime('%Y-%m-%d %H:%M:%S')
 
             # Obtener la hoja de cálculo y registrar los datos
-            sheet = get_worksheet('Fichaje Yellow Jack')
             sheet.append_row(
             [usuario.nick, hora_fichaje_gmt1, "INICIADO", hora_fichaje_discord],
             value_input_option="RAW",
@@ -72,7 +80,7 @@ class FichajeView(discord.ui.View):
             usuario = interaction.user
             fichaje_iniciado = any(record['Usuario'] == usuario.nick and record['Estado'] == 'INICIADO' for record in records)
             if not fichaje_iniciado:
-                await interaction.edit_original_response(f"{usuario.mention}, no tienes un fichaje iniciado para finalizar.", ephemeral=True)
+                await interaction.edit_original_response(f"{usuario.mention}, no tienes un fichaje iniciado para finalizar.")
                 return
             usuario = interaction.user
             hora_fichaje_cerrado_discord = int(time.time())
@@ -82,8 +90,6 @@ class FichajeView(discord.ui.View):
             hora_fichaje_cerrado_gmt1 = datetime.utcfromtimestamp(hora_fichaje_cerrado_discord + 3600).strftime('%Y-%m-%d %H:%M:%S')
 
             # Calculo de tiempo total trabajado
-            sheet = get_worksheet('Fichaje Yellow Jack')
-            records = sheet.get_all_records()
             inicio_fichaje = None
             for record in records:
                 if record['Usuario'] == usuario.nick and record['Estado'] == 'INICIADO':
@@ -125,6 +131,9 @@ class FichajeView(discord.ui.View):
                 await canal_log.send(f"{usuario.mention} Finalizó su servicio: <t:{hora_fichaje_cerrado_discord}:f>.")
             else:
                 print("Canal de log no encontrado.")
+        except APIError as apie:
+            await interaction.followup.send(f"Ups, está algo saturado de peticiones, dame 5 segundos y vuelve a intentarlo: {apie}", ephemeral=True)
+            traceback.print_exception(type(apie), apie, apie.__traceback__)
         except Exception as e:
             await interaction.followup.send(f"Error al finalizar el fichaje: {e}", ephemeral=True)
             traceback.print_exception(type(e), e, e.__traceback__)
