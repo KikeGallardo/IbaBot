@@ -44,10 +44,10 @@ class FichajeView(discord.ui.View):
                 usuario = interaction.user
                 fichaje_iniciado = any(record['Usuario'] == usuario.nick and record['Estado'] == 'INICIADO' for record in records)
                 if fichaje_iniciado:
-                    await interaction.edit_original_response(f"{usuario.mention}, ya tienes un fichaje iniciado.", ephemeral=True)
+                    await interaction.edit_original_response(f"{usuario.mention}, ya tienes un fichaje iniciado.")
                     return
             except Exception as e:
-                await interaction.edit_original_response(f"Error al verificar el fichaje existente: {e}", ephemeral=True)
+                await interaction.edit_original_response(f"Error al verificar el fichaje existente: {e}")
                 traceback.print_exception(type(e), e, e.__traceback__)
                 return
             usuario = interaction.user
