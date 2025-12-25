@@ -80,7 +80,7 @@ class FichajeView(discord.ui.View):
             usuario = interaction.user
             fichaje_iniciado = any(record['Usuario'] == usuario.nick and record['Estado'] == 'INICIADO' for record in records)
             if not fichaje_iniciado:
-                await interaction.edit_original_response(f"{usuario.mention} no tienes un fichaje iniciado para finalizar.")
+                await interaction.edit_original_response(content=f"{usuario.mention} no tienes un fichaje iniciado para finalizar.")
                 return
             usuario = interaction.user
             hora_fichaje_cerrado_discord = int(time.time())
