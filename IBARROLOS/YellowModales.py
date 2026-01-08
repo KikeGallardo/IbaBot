@@ -60,7 +60,7 @@ class FichajeBotones(discord.ui.View):
 
             # Borrar botón anterior y enviar uno nuevo
             await mensaje[0].delete()
-            mensajeR = await interaction.channel.send(embed=embed)
+            mensajeR = await interaction.channel.send(view=FichajeBotones())
             
         except Exception as e:
             await interaction.followup.send(f"Error al registrar el fichaje: {e}", ephemeral=True)
@@ -91,7 +91,7 @@ class FichajeBotones(discord.ui.View):
             mensaje = [msg async for msg in interaction.channel.history(limit=1)]
             # Borrar botón anterior y enviar uno nuevo
             await mensaje[0].delete()
-            mensajeR = await interaction.channel.send(embed=embed)
+            mensajeR = await interaction.channel.send(view=FichajeBotones())
             
         except Exception as e:
             await interaction.edit_original_response(f"Error al registrar el fichaje de cierre para {usuario.mention}: {e}")
@@ -131,7 +131,7 @@ class FichajeView(discord.ui.View):
             [usuario.nick, hora_fichaje_gmt1, "INICIADO", hora_fichaje_discord],
             value_input_option="RAW",
             insert_data_option="INSERT_ROWS"
-)
+            )
 
             # Enviar mensaje de confirmación
             await interaction.edit_original_response(content=f"{usuario.mention} ha sido registrado con éxito a las <t:{hora_fichaje_discord}:f>.")
