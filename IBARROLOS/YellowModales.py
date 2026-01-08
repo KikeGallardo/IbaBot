@@ -37,7 +37,6 @@ class FichajeBotones(discord.ui.View):
     async def fichajeinicial(self, interaction: discord.Interaction, button: discord.ui.Button):
         try:
             await interaction.response.send_message("Registrando fichaje...", ephemeral=True)
-
             # Enviar embed con los datos del fichaje automáticamente
             usuario = interaction.user
             hora_fichaje_discord = int(time.time())
@@ -52,8 +51,6 @@ class FichajeBotones(discord.ui.View):
             embed.add_field(name="Usuario", value=f"```{usuario.nick}```", inline=False)
             embed.add_field(name="Hora de fichaje", value=f"```{hora_fichaje}```", inline=False)
             embed.set_footer(text=f"ID: {usuario.id}")
-
-            await interaction.channel.send(embed=embed)
 
             # Obtener solo el último mensaje del bot
             mensaje = [msg async for msg in interaction.channel.history(limit=20) if msg.author == interaction.client.user]
@@ -72,7 +69,7 @@ class FichajeBotones(discord.ui.View):
     @discord.ui.button(label="Salir de servicio", style=discord.ButtonStyle.red, custom_id="fichajefinalbuttonID")
     async def fichajefinal(self, interaction: discord.Interaction, button: discord.ui.Button):
         try:
-            await interaction.response.send_message("Finalizando fichaje...")
+            await interaction.response.send_message("Finalizando fichaje...", ephemeral=True)
             # Verificar que el fichaje haya sido iniciado
             usuario = interaction.user
             hora_fichaje_cerrado_discord = int(time.time())
