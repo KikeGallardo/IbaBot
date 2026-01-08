@@ -60,7 +60,7 @@ class FichajeBotones(discord.ui.View):
 
             # Borrar botón anterior y enviar uno nuevo
             await mensaje[0].delete()
-            mensajeR = await interaction.channel.send(view=FichajeBotones())
+            await interaction.channel.send(view=FichajeBotones())
             
         except Exception as e:
             await interaction.followup.send(f"Error al registrar el fichaje: {e}", ephemeral=True)
