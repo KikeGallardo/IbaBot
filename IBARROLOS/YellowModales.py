@@ -54,6 +54,13 @@ class FichajeBotones(discord.ui.View):
             embed.set_footer(text=f"ID: {usuario.id}")
 
             await interaction.edit_original_response(embed=embed)
+
+            # Link del mensaje
+            mensaje = [msg async for msg in interaction.channel.history(limit=1)]
+
+            # Borrar botón anterior y enviar uno nuevo
+            await mensaje[0].delete()
+            mensajeR = await interaction.channel.send(embed=embed)
             
         except Exception as e:
             await interaction.followup.send(f"Error al registrar el fichaje: {e}", ephemeral=True)
@@ -79,6 +86,12 @@ class FichajeBotones(discord.ui.View):
             embed.set_footer(text=f"ID: {usuario.id}")
 
             await interaction.edit_original_response(embed=embed)
+
+            # Link del mensaje
+            mensaje = [msg async for msg in interaction.channel.history(limit=1)]
+            # Borrar botón anterior y enviar uno nuevo
+            await mensaje[0].delete()
+            mensajeR = await interaction.channel.send(embed=embed)
             
         except Exception as e:
             await interaction.edit_original_response(f"Error al registrar el fichaje de cierre para {usuario.mention}: {e}")
