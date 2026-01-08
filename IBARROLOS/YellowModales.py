@@ -59,7 +59,7 @@ class FichajeBotones(discord.ui.View):
             mensaje = [msg async for msg in interaction.channel.history(limit=1)]
 
             # Borrar botón anterior y enviar uno nuevo
-            await mensaje[1].delete()
+            await mensaje[0].delete()
             mensajeR = await interaction.channel.send(view=FichajeBotones())
             
         except Exception as e:
@@ -90,7 +90,7 @@ class FichajeBotones(discord.ui.View):
             # Link del mensaje
             mensaje = [msg async for msg in interaction.channel.history(limit=1)]
             # Borrar botón anterior y enviar uno nuevo
-            await mensaje[1].delete()
+            await mensaje[0].delete()
             mensajeR = await interaction.channel.send(view=FichajeBotones())
             
         except Exception as e:
