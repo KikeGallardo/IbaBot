@@ -49,6 +49,7 @@ class BotJack(commands.Cog):
         self.bot.add_view(EmbedModal())
         self.bot.add_view(FichajeView())
         self.bot.add_view(ModalTicket())
+        self.bot.add_view(FichajeBotones())
         
     @commands.command()
     async def sync(self, ctx):
@@ -141,6 +142,11 @@ class BotJack(commands.Cog):
     @app_commands.command(name="fichajes", description="boton para fichar entrada y salida")
     async def fichajes(self, interaction: Interaction):
         view = FichajeView()
+        await interaction.response.send_message(view=view)
+
+    @app_commands.command(name="fichajes", description="Botones de fichaje")
+    async def fichajes(self, interaction: Interaction):
+        view = FichajeBotones()
         await interaction.response.send_message(view=view)
 
     @commands.Cog.listener()

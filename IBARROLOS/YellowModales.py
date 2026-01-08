@@ -16,7 +16,7 @@ def authenticate_google_sheets():
     client = gspread.authorize(creds)
     return client
 
-# Abre la hoja de cálculo de Google Sheets
+# Abre la hoja de cálculo de Google Sheets segúun el servidor en el que esté el bot
 def get_worksheet(sheet_name, retries=3, delay=2):
     client = authenticate_google_sheets()
     for attempt in range(retries):
@@ -29,6 +29,62 @@ def get_worksheet(sheet_name, retries=3, delay=2):
             else:
                 raise
 
+class FichajeBotones(discord.ui.View):
+    def __init__(self):
+        super().__init__(timeout=None)
+    # Botón de registro
+    @discord.ui.button(label="Entrar de servicio", style=discord.ButtonStyle.green, custom_id="fichajeinicialbuttonID")
+    async def fichajeinicial(self, interaction: discord.Interaction, button: discord.ui.Button):
+        try:
+            await interaction.response.send_message("Registrando fichaje...", ephemeral=True)
+
+            # Enviar embed con los datos del fichaje automáticamente
+            usuario = interaction.user
+            hora_fichaje_discord = int(time.time())
+            hora_fichaje = time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(hora_fichaje_discord))
+            # Hora a GMT +1
+
+            embed = discord.Embed(
+                title="Fichaje de servicio",
+                description=f"```{usuario.nick} ha entrado de servicio.```",
+                color=discord.Color.green()
+            )
+            embed.add_field(name="Usuario", value=f"```{usuario.nick}```", inline=False)
+            embed.add_field(name="Hora de fichaje", value=f"```{hora_fichaje}```", inline=False)
+            embed.set_footer(text=f"ID: {usuario.id}")
+
+            await interaction.edit_original_response(embed=embed)
+            
+        except Exception as e:
+            await interaction.followup.send(f"Error al registrar el fichaje: {e}", ephemeral=True)
+            traceback.print_exception(type(e), e, e.__traceback__)
+
+    @discord.ui.button(label="Salir de servicio", style=discord.ButtonStyle.red, custom_id="fichajefinalbuttonID")
+    async def fichajefinal(self, interaction: discord.Interaction, button: discord.ui.Button):
+        try:
+            await interaction.response.send_message("Finalizando fichaje...", ephemeral=True)
+            # Verificar que el fichaje haya sido iniciado
+            usuario = interaction.user
+            hora_fichaje_cerrado_discord = int(time.time())
+            hora_fichaje_cerrado = time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(hora_fichaje_cerrado_discord))
+            # Hora a GMT +1
+
+            embed = discord.Embed(
+                title="Salida de servicio",
+                description=f"```{usuario.nick} ha salido de servicio.```",
+                color=discord.Color.red()
+            )
+            embed.add_field(name="Usuario", value=f"```{usuario.nick}```", inline=False)
+            embed.add_field(name="Hora de cierre", value=f"```{hora_fichaje_cerrado}```", inline=False)
+            embed.set_footer(text=f"ID: {usuario.id}")
+
+            await interaction.edit_original_response(embed=embed)
+            
+        except Exception as e:
+            await interaction.edit_original_response(f"Error al registrar el fichaje de cierre para {usuario.mention}: {e}")
+            traceback.print_exception(type(e), e, e.__traceback__)
+            return
+
 class FichajeView(discord.ui.View):
     def __init__(self):
         super().__init__(timeout=None)
@@ -39,6 +95,7 @@ class FichajeView(discord.ui.View):
             await interaction.response.send_message("Registrando fichaje...", ephemeral=True)
             # Verificar que el fichaje no haya sido iniciado
             try:
+                
                 sheet = get_worksheet('Fichaje Yellow Jack')
                 records = sheet.get_all_records()
                 usuario = interaction.user
@@ -210,6 +267,7 @@ class ModalTicket(discord.ui.Modal, title="Registrar Ticket"):
     async def on_error(self, interaction: discord.Interaction, error: Exception) -> None:
         await interaction.response.send_message('Oops! Un error.', ephemeral=True)
         traceback.print_exception(type(error), error, error.__traceback__)
+
 
 class CerrarTicket(discord.ui.View):
     def __init__(self):
