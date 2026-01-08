@@ -55,12 +55,15 @@ class FichajeBotones(discord.ui.View):
 
             await interaction.channel.send(embed=embed)
 
-            # Link del mensaje
-            # Borrar botón anterior y enviar uno nuevo
-            mensaje = [msg async for msg in interaction.channel.history(limit=1)]
-            await mensaje[0].delete()
-            await interaction.channel.send(embed=embed)
-            await interaction.channel.send(view=FichajeBotones())
+            # Obtener solo el último mensaje del bot
+            mensaje = [msg async for msg in interaction.channel.history(limit=20) if msg.author == interaction.client.user]
+            if mensaje:
+                await mensaje[0].delete()
+                await interaction.channel.send(embed=embed)
+                await interaction.channel.send(view=FichajeBotones())
+            else:
+                await interaction.channel.send(embed=embed)
+                await interaction.channel.send(view=FichajeBotones())
             
         except Exception as e:
             await interaction.followup.send(f"Error al registrar el fichaje: {e}", ephemeral=True)
@@ -86,12 +89,15 @@ class FichajeBotones(discord.ui.View):
             embed.set_footer(text=f"ID: {usuario.id}")
 
 
-            # Link del mensaje
-            # Borrar botón anterior y enviar uno nuevo
-            mensaje = [msg async for msg in interaction.channel.history(limit=1)]
-            await mensaje[0].delete()
-            await interaction.channel.send(embed=embed)
-            await interaction.channel.send(view=FichajeBotones())
+            # Obtener solo el último mensaje del bot
+            mensaje = [msg async for msg in interaction.channel.history(limit=20) if msg.author == interaction.client.user]
+            if mensaje:
+                await mensaje[0].delete()
+                await interaction.channel.send(embed=embed)
+                await interaction.channel.send(view=FichajeBotones())
+            else:
+                await interaction.channel.send(embed=embed)
+                await interaction.channel.send(view=FichajeBotones())
             
         except Exception as e:
             await interaction.edit_original_response(f"Error al registrar el fichaje de cierre para {usuario.mention}: {e}")
