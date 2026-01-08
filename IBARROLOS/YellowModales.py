@@ -56,10 +56,10 @@ class FichajeBotones(discord.ui.View):
             await interaction.channel.send(embed=embed)
 
             # Link del mensaje
-            mensaje = [msg async for msg in interaction.channel.history(limit=1)]
-
             # Borrar botón anterior y enviar uno nuevo
+            mensaje = [msg async for msg in interaction.channel.history(limit=1)]
             await mensaje[0].delete()
+            await interaction.channel.send(embed=embed)
             await interaction.channel.send(view=FichajeBotones())
             
         except Exception as e:
@@ -85,13 +85,13 @@ class FichajeBotones(discord.ui.View):
             embed.add_field(name="Hora de cierre", value=f"```{hora_fichaje_cerrado}```", inline=False)
             embed.set_footer(text=f"ID: {usuario.id}")
 
-            await interaction.channel.send(embed=embed)
 
             # Link del mensaje
-            mensaje = [msg async for msg in interaction.channel.history(limit=1)]
             # Borrar botón anterior y enviar uno nuevo
+            mensaje = [msg async for msg in interaction.channel.history(limit=1)]
             await mensaje[0].delete()
-            mensajeR = await interaction.channel.send(view=FichajeBotones())
+            await interaction.channel.send(embed=embed)
+            await interaction.channel.send(view=FichajeBotones())
             
         except Exception as e:
             await interaction.edit_original_response(f"Error al registrar el fichaje de cierre para {usuario.mention}: {e}")
