@@ -36,7 +36,7 @@ class FichajeBotones(discord.ui.View):
     @discord.ui.button(label="Entrar de servicio", style=discord.ButtonStyle.green, custom_id="fichajeinicialbuttonID")
     async def fichajeinicial(self, interaction: discord.Interaction, button: discord.ui.Button):
         try:
-            await interaction.response.send_message("Registrando fichaje...", ephemeral=True)
+            await interaction.response.send_message("Registrando fichaje...")
 
             # Enviar embed con los datos del fichaje automáticamente
             usuario = interaction.user
@@ -69,7 +69,7 @@ class FichajeBotones(discord.ui.View):
     @discord.ui.button(label="Salir de servicio", style=discord.ButtonStyle.red, custom_id="fichajefinalbuttonID")
     async def fichajefinal(self, interaction: discord.Interaction, button: discord.ui.Button):
         try:
-            await interaction.response.send_message("Finalizando fichaje...", ephemeral=True)
+            await interaction.response.send_message("Finalizando fichaje...")
             # Verificar que el fichaje haya sido iniciado
             usuario = interaction.user
             hora_fichaje_cerrado_discord = int(time.time())
