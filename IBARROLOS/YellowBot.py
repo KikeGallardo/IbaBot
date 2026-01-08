@@ -144,8 +144,8 @@ class BotJack(commands.Cog):
         view = FichajeView()
         await interaction.response.send_message(view=view)
 
-    @app_commands.command(name="fichajes", description="Botones de fichaje")
-    async def fichajes(self, interaction: Interaction):
+    @app_commands.command(name="fichajesBotones", description="Botones de fichaje")
+    async def fichajesBotones(self, interaction: Interaction):
         view = FichajeBotones()
         await interaction.response.send_message(view=view)
 
