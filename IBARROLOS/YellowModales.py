@@ -33,7 +33,7 @@ class FichajeBotones(discord.ui.View):
     def __init__(self):
         super().__init__(timeout=None)
     # Botón de registro
-    @discord.ui.button(label="Entrar de servicio", style=discord.ButtonStyle.green, custom_id="fichajeinicialbuttonID")
+    @discord.ui.button(label="Entrar de servicio", style=discord.ButtonStyle.green, custom_id="fichajeabiertobuttonID")
     async def fichajeinicial(self, interaction: discord.Interaction, button: discord.ui.Button):
         try:
             await interaction.response.send_message("Registrando fichaje...", ephemeral=True)
@@ -66,7 +66,7 @@ class FichajeBotones(discord.ui.View):
             await interaction.followup.send(f"Error al registrar el fichaje: {e}", ephemeral=True)
             traceback.print_exception(type(e), e, e.__traceback__)
 
-    @discord.ui.button(label="Salir de servicio", style=discord.ButtonStyle.red, custom_id="fichajefinalbuttonID")
+    @discord.ui.button(label="Salir de servicio", style=discord.ButtonStyle.red, custom_id="fichajecerradobuttonID")
     async def fichajefinal(self, interaction: discord.Interaction, button: discord.ui.Button):
         try:
             await interaction.response.send_message("Finalizando fichaje...", ephemeral=True)
