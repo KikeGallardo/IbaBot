@@ -36,7 +36,7 @@ class FichajeBotones(discord.ui.View):
     @discord.ui.button(label="Entrar de servicio", style=discord.ButtonStyle.green, custom_id="fichajeinicialbuttonID")
     async def fichajeinicial(self, interaction: discord.Interaction, button: discord.ui.Button):
         try:
-            await interaction.response.send_message("Registrando fichaje...")
+            await interaction.response.send_message("Registrando fichaje...", ephemeral=True)
 
             # Enviar embed con los datos del fichaje automáticamente
             usuario = interaction.user
@@ -53,7 +53,7 @@ class FichajeBotones(discord.ui.View):
             embed.add_field(name="Hora de fichaje", value=f"```{hora_fichaje}```", inline=False)
             embed.set_footer(text=f"ID: {usuario.id}")
 
-            await interaction.edit_original_response(embed=embed)
+            await interaction.channel.send(embed=embed)
 
             # Link del mensaje
             mensaje = [msg async for msg in interaction.channel.history(limit=1)]
@@ -85,7 +85,7 @@ class FichajeBotones(discord.ui.View):
             embed.add_field(name="Hora de cierre", value=f"```{hora_fichaje_cerrado}```", inline=False)
             embed.set_footer(text=f"ID: {usuario.id}")
 
-            await interaction.edit_original_response(embed=embed)
+            await interaction.channel.send(embed=embed)
 
             # Link del mensaje
             mensaje = [msg async for msg in interaction.channel.history(limit=1)]
