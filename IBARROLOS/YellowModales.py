@@ -115,7 +115,7 @@ class FichajeView(discord.ui.View):
                 sheet = get_worksheet('Fichaje Yellow Jack')
                 records = sheet.get_all_records()
                 usuario = interaction.user
-                fichaje_iniciado = any(record['Usuario'] == usuario.nick and record['Estado'] == 'INICIADO' for record in records)
+                fichaje_iniciado = any(record['ID'] == usuario.id and record['Estado'] == 'INICIADO' for record in records)
                 if fichaje_iniciado:
                     await interaction.edit_original_response(f"{usuario.mention}, ya tienes un fichaje iniciado.")
                     return
@@ -129,9 +129,12 @@ class FichajeView(discord.ui.View):
             # Hora a GMT +1 
             hora_fichaje_gmt1 = datetime.utcfromtimestamp(hora_fichaje_discord + 3600).strftime('%Y-%m-%d %H:%M:%S')
 
+            # ID del usuario para evitar duplicados
+            id_usuario = str(usuario.id)
+
             # Obtener la hoja de cálculo y registrar los datos
             sheet.append_row(
-            [usuario.nick, hora_fichaje_gmt1, "INICIADO", hora_fichaje_discord],
+            [usuario.nick, id_usuario, hora_fichaje_gmt1, "INICIADO", hora_fichaje_discord],
             value_input_option="RAW",
             insert_data_option="INSERT_ROWS"
             )
@@ -151,7 +154,7 @@ class FichajeView(discord.ui.View):
             sheet = get_worksheet('Fichaje Yellow Jack')
             records = sheet.get_all_records()
             usuario = interaction.user
-            fichaje_iniciado = any(record['Usuario'] == usuario.nick and record['Estado'] == 'INICIADO' for record in records)
+            fichaje_iniciado = any(record['ID'] == usuario.id and record['Estado'] == 'INICIADO' for record in records)
             if not fichaje_iniciado:
                 await interaction.edit_original_response(content=f"{usuario.mention} no tienes un fichaje iniciado para finalizar.")
                 return
@@ -165,7 +168,7 @@ class FichajeView(discord.ui.View):
             # Calculo de tiempo total trabajado
             inicio_fichaje = None
             for record in records:
-                if record['Usuario'] == usuario.nick and record['Estado'] == 'INICIADO':
+                if record['ID'] == usuario.id and record['Estado'] == 'INICIADO':
                     inicio_fichaje = record['Hora Fichaje Discord']
                     break
             if inicio_fichaje:
@@ -179,20 +182,20 @@ class FichajeView(discord.ui.View):
                 cell = sheet.find(str(inicio_fichaje))
                 if cell:
                     row_number = cell.row
-                    sheet.update_cell(row_number, 3, "CONCLUIDO")
+                    sheet.update_cell(row_number, 4, "CONCLUIDO")
             
             # Edita la fila con los datos de cierre para añadir la hora de cierre y el tiempo trabajado
             try:
                 cell = sheet.find(str(inicio_fichaje))
                 if cell:
                     row_number = cell.row
-                    sheet.update_cell(row_number, 6, hora_fichaje_cerrado_gmt1)
-                    sheet.update_cell(row_number, 5, tiempo_trabajado_formateado)
+                    sheet.update_cell(row_number, 7, hora_fichaje_cerrado_gmt1)
+                    sheet.update_cell(row_number, 6, tiempo_trabajado_formateado)
                 else:
-                    await interaction.edit_original_response(f"No se encontró un fichaje de inicio para {usuario.mention} al actualizar el cierre.")
+                    await interaction.edit_original_response(content=f"No se encontró un fichaje de inicio para {usuario.mention} al actualizar el cierre.")
                     return
             except Exception as e:
-                await interaction.edit_original_response(f"Error al registrar el fichaje de cierre para {usuario.mention}: {e}")
+                await interaction.edit_original_response(content=f"Error al registrar el fichaje de cierre para {usuario.mention}: {e}")
                 traceback.print_exception(type(e), e, e.__traceback__)
                 return
 
