@@ -1,12 +1,3 @@
-def renombrarPalabra(palabra):
-        palabraRenombrada = ""
-        for letra in palabra:
-            if letra in alfabetoReemplazado:
-                palabraRenombrada += alfabetoReemplazado[letra]
-            else:
-                palabraRenombrada += letra
-        return palabraRenombrada
-    
 alfabetoReemplazado = {
     "a": "𝔞",
     "b": "𝔟",
@@ -36,3 +27,12 @@ alfabetoReemplazado = {
    "y": "𝔶",
    "z": "𝔷"
 }
+
+def renombrarPalabra(palabra):
+        palabraRenombrada = ""
+        for letra in palabra:
+            if letra in alfabetoReemplazado:
+                palabraRenombrada += alfabetoReemplazado[letra]
+            else:
+                palabraRenombrada += letra
+        return palabraRenombrada

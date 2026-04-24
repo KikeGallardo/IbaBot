@@ -826,7 +826,7 @@ class BotIba(commands.Cog):
         name="cambiar_fuente_categoria",
         description="Comando para cambiar la fuente de una categoría",
     )
-    async def cambiar_fuente_categoria(self, Interaction: Interaction, idc: str = None):
+    async def cambiar_fuente_categoria(self, Interaction: Interaction, idc: int = None):
         if not self.tiene_rol_permiso(Interaction.user.id):
             await Interaction.response.send_message("Acceso denegado.")
             return
@@ -850,7 +850,7 @@ class BotIba(commands.Cog):
             await category.edit(name=categoriaNueva)
             await Interaction.followup.send(f'Fuente de la categoría {category.name} cambiada correctamente.')
         except:
-            await Interaction.followup.send("Error al cambiar la fuente de la categoría.")
+            await Interaction.followup.send(f"Error al cambiar la fuente: {e}")
 
     @app_commands.command(
         name="amongus",
