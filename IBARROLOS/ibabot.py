@@ -15,6 +15,7 @@ import requests
 from IbaModales import *
 import re
 import json
+from renombrar import *
 
 message_ids_esperados = []
 class BotIba(commands.Cog):
@@ -820,6 +821,36 @@ class BotIba(commands.Cog):
             await Interaction.followup.send(f'Categoría {category.name} eliminada correctamente.')
         except:
             await Interaction.followup.send("Error al eliminar la categoría.")
+
+    @app_commands.command(
+        name="cambiar_fuente_categoria",
+        description="Comando para cambiar la fuente de una categoría",
+    )
+    async def cambiar_fuente_categoria(self, Interaction: Interaction, idc: str = None):
+        if not self.tiene_rol_permiso(Interaction.user.id):
+            await Interaction.response.send_message("Acceso denegado.")
+            return
+
+        await Interaction.response.defer(thinking=True, ephemeral=True)
+        try:
+            category = discord.utils.get(Interaction.guild.categories, id=int(idc))
+            if category is None:
+                await Interaction.followup.send(f'La categoría no existe.')
+                return
+            
+            for channel in category.channels:
+                if isinstance(channel, discord.TextChannel):
+                    nuevoNombre = await renombrarPalabra(channel.name)
+                    await channel.edit(name=nuevoNombre)
+                elif isinstance(channel, discord.VoiceChannel):
+                    nuevoNombre = await renombrarPalabra(channel.name)
+                    await channel.edit(name=nuevoNombre)
+
+            categoriaNueva = await renombrarPalabra(category.name)
+            await category.edit(name=categoriaNueva)
+            await Interaction.followup.send(f'Fuente de la categoría {category.name} cambiada correctamente.')
+        except:
+            await Interaction.followup.send("Error al cambiar la fuente de la categoría.")
 
     @app_commands.command(
         name="amongus",
