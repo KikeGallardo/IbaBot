@@ -840,13 +840,13 @@ class BotIba(commands.Cog):
             
             for channel in category.channels:
                 if isinstance(channel, discord.TextChannel):
-                    nuevoNombre = await renombrarPalabra(channel.name)
+                    nuevoNombre = renombrarPalabra(channel.name)
                     await channel.edit(name=nuevoNombre)
                 elif isinstance(channel, discord.VoiceChannel):
-                    nuevoNombre = await renombrarPalabra(channel.name)
+                    nuevoNombre = renombrarPalabra(channel.name)
                     await channel.edit(name=nuevoNombre)
 
-            categoriaNueva = await renombrarPalabra(category.name)
+            categoriaNueva = renombrarPalabra(category.name)
             await category.edit(name=categoriaNueva)
             await Interaction.followup.send(f'Fuente de la categoría {category.name} cambiada correctamente.')
         except Exception as e:
