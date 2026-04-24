@@ -822,7 +822,7 @@ class BotIba(commands.Cog):
         except:
             await Interaction.followup.send("Error al eliminar la categoría.")
 
-    @app_commands.describe(
+    @app_commands.command(
         name="cambiar_fuente_categoria",
         description="Comando para cambiar la fuente de una categoría",
     )
@@ -849,7 +849,7 @@ class BotIba(commands.Cog):
             categoriaNueva = await renombrarPalabra(category.name)
             await category.edit(name=categoriaNueva)
             await Interaction.followup.send(f'Fuente de la categoría {category.name} cambiada correctamente.')
-        except:
+        except Exception as e:
             await Interaction.followup.send(f"Error al cambiar la fuente: {e}")
 
     @app_commands.command(
