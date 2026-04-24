@@ -797,6 +797,31 @@ class BotIba(commands.Cog):
             await Interaction.followup.send("Error al clonar la categoría.")
 
     @app_commands.command(
+            name="eliminar_categoria",
+            description="Comando para eliminar una categoría completa",
+    )
+    async def eliminar_categoria(self, Interaction: Interaction, idc: str = None):
+        if not self.tiene_rol_permiso(Interaction.user.id):
+            await Interaction.response.send_message("Acceso denegado.")
+            return
+        
+        await Interaction.response.defer(thinking=True, ephemeral=True)
+        try:
+            category = discord.utils.get(Interaction.guild.categories, id=int(idc))
+            if category is None:
+                await Interaction.followup.send(f'La categoría no existe.')
+                return
+            
+            for channel in category.channels:
+                await channel.delete()
+            await category.delete()
+            
+            await asyncio.sleep(5)
+            await Interaction.followup.send(f'Categoría {category.name} eliminada correctamente.')
+        except:
+            await Interaction.followup.send("Error al eliminar la categoría.")
+
+    @app_commands.command(
         name="amongus",
         description="Comando para botonera de amongus",
     )
