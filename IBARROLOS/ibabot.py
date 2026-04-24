@@ -822,11 +822,11 @@ class BotIba(commands.Cog):
         except:
             await Interaction.followup.send("Error al eliminar la categoría.")
 
-    @app_commands.command(
+    @app_commands.describe(
         name="cambiar_fuente_categoria",
         description="Comando para cambiar la fuente de una categoría",
     )
-    async def cambiar_fuente_categoria(self, Interaction: Interaction, idc: int = None):
+    async def cambiar_fuente_categoria(self, Interaction: Interaction, idc: str = None):
         if not self.tiene_rol_permiso(Interaction.user.id):
             await Interaction.response.send_message("Acceso denegado.")
             return
