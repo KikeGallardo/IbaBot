@@ -826,13 +826,14 @@ class BotIba(commands.Cog):
             name="crear_torneo",
             description="Comando para crear un torneo completo",
     )
-    async def setup_torneo(self, Interaction:Interaction, id_categoria: str, nombre_torneo: str):
+    async def setup_torneo(self, Interaction: Interaction, id_categoria: str, nombre_torneo: str):
         guild = Interaction.guild
         categoria = discord.utils.get(guild.categories, id=int(id_categoria))
 
         if not categoria:
             return await Interaction.send("❌ Error: No se encontró la categoría con ese ID.")
-
+        
+        await Interaction.response.defer(thinking=True)
         await Interaction.send(f"🏗️ Generando infraestructura para **{nombre_torneo}**...")
 
         for num, miembros in DATOS_TORNEO.items():
