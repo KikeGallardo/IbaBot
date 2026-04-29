@@ -826,7 +826,6 @@ class BotIba(commands.Cog):
             name="crear_torneo",
             description="Comando para crear un torneo completo",
     )
-    @commands.has_permissions(administrator=True)
     async def setup_torneo(self, Interaction:Interaction, id_categoria: str, nombre_torneo: str):
         guild = Interaction.guild
         categoria = discord.utils.get(guild.categories, id=int(id_categoria))
