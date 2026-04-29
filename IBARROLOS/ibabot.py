@@ -830,13 +830,18 @@ class BotIba(commands.Cog):
         guild = Interaction.guild
         categoria = discord.utils.get(guild.categories, id=int(id_categoria))
 
-        if not categoria:
-            return await Interaction.send("❌ Error: No se encontró la categoría con ese ID.")
-        
         await Interaction.response.defer(thinking=True)
-        await Interaction.send(f"🏗️ Generando infraestructura para **{nombre_torneo}**...")
+        print(f"Buscando categoría: {id_categoria}") # Mira tu consola
+        categoria = discord.utils.get(guild.categories, id=int(id_categoria))
+
+        if not categoria:
+            print("No se encontró la categoría")
+            return await Interaction.followup.send("❌ ID de categoría inválido.")
+
+        print(f"Categoría encontrada: {categoria.name}. Iniciando bucle...")
 
         for num, miembros in DATOS_TORNEO.items():
+            print(f"Configurando equipo {num} con miembros: {miembros}")
             # 1. Crear el Rol del equipo
             nombre_rol = f"Equipo {num} - {nombre_torneo}"
             rol = await guild.create_role(name=nombre_rol, color=discord.Color.gold())
