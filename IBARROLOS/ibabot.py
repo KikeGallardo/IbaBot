@@ -861,22 +861,28 @@ class BotIba(commands.Cog):
                 print(f"✅ Canal y Rol creados para Equipo {num}")
 
                 miembros_faltantes = []
-                miembros_faltantes = []
+            
                 for tag in miembros:
                     try:
-                        # 1. Intenta buscar por Nombre de Usuario (Global)
-                        member = discord.utils.get(guild.members, name=tag)
+                        # Normalizamos el tag del Excel a minúsculas y quitamos espacios
+                        tag_limpio = tag.lower().strip()
                         
-                        # 2. Si no lo encuentra, intenta buscar por Apodo/Nombre mostrado en el servidor
-                        if not member:
-                            member = discord.utils.get(guild.members, display_name=tag)
+                        # Buscamos de forma exhaustiva en la caché de miembros
+                        member = discord.utils.find(
+                            lambda m: tag_limpio in [
+                                m.name.lower(), 
+                                m.display_name.lower(), 
+                                (m.nick.lower() if m.nick else None)
+                            ], 
+                            guild.members
+                        )
                         
                         if member:
                             await member.add_roles(rol)
                             print(f"   + {tag} añadido (encontrado como {member.name}).")
                         else:
                             miembros_faltantes.append(tag)
-                        
+                            
                     except Exception as e:
                         print(f"   ❌ Error con {tag}: {e}")
                         miembros_faltantes.append(tag)
@@ -914,8 +920,6 @@ class BotIba(commands.Cog):
                 try:
                     await role.delete(reason=f"Limpieza de torneo: {nombre_torneo}")
                     roles_borrados += 1
-                    # Pequeña pausa para no saturar la API si hay muchos roles
-                    await asyncio.sleep(0.5) 
                 except discord.Forbidden:
                     print(f"❌ Error: El bot no tiene permisos para borrar el rol {role.name}")
                     errores += 1
