@@ -2,7 +2,7 @@ import discord
 from discord.ext import commands, tasks
 from discord import app_commands, Interaction
 from discord import PermissionOverwrite
-import google.generativeai as genai
+import google.genai as genai
 import os
 import asyncio
 import io
@@ -841,44 +841,49 @@ class BotIba(commands.Cog):
         print(f"Categoría encontrada: {categoria.name}. Iniciando bucle...")
 
         for num, miembros in DATOS_TORNEO.items():
-            print(f"Configurando equipo {num} con miembros: {miembros}")
-            # 1. Crear el Rol del equipo
-            nombre_rol = f"Equipo {num} - {nombre_torneo}"
-            rol = await guild.create_role(name=nombre_rol, color=discord.Color.gold())
+            try:
+                print(f"Creando canal y rol para Equipo {num} con miembros: {', '.join(miembros)}")
+                nombre_rol = f"Equipo {num} - {nombre_torneo}"
+                rol = await guild.create_role(name=nombre_rol, color=discord.Color.gold())
 
-            # 2. Configurar permisos del canal
-            # Privado para todos, excepto para el rol del equipo y el bot
-            # Rol de admin: 1217353750528790659
-            rol_admin = discord.utils.get(guild.roles, id=1217353750528790659)
-            permisos = {
-                guild.default_role: discord.PermissionOverwrite(view_channel=False),
-                rol_admin: discord.PermissionOverwrite(view_channel=True, manage_channels=True),
-                rol: discord.PermissionOverwrite(view_channel=True, send_messages=True, connect=True),
-                guild.me: discord.PermissionOverwrite(view_channel=True)
-            }
+                rol_admin = guild.get_role(1217353750528790659)
+                print(f"Permisos para el rol: {nombre_rol} - Admin encontrado: {bool(rol_admin)}")
+                permisos = {
+                    guild.default_role: discord.PermissionOverwrite(view_channel=False),
+                    rol: discord.PermissionOverwrite(view_channel=True, send_messages=True, connect=True),
+                    guild.me: discord.PermissionOverwrite(view_channel=True)
+                }
+                if rol_admin:
+                    permisos[rol_admin] = discord.PermissionOverwrite(view_channel=True, manage_channels=True)
 
-            # 3. Crear el canal de texto dentro de la categoría
-            nombre_canal = f"equipo-{num}"
-            canal = await guild.create_text_channel(nombre_canal, category=categoria, overwrites=permisos)
+                nombre_canal = f"equipo-{num}"
+                await guild.create_text_channel(nombre_canal, category=categoria, overwrites=permisos)
+                print(f"✅ Canal y Rol creados para Equipo {num}")
 
-            # 4. Intentar añadir a los miembros
-            miembros_faltantes = []
-            for tag in miembros:
-                # Buscamos por nombre de usuario (global_name o name)
-                member = discord.utils.get(guild.members, name=tag)
-                if member:
-                    await member.add_roles(rol)
-                else:
-                    miembros_faltantes.append(tag)
+                miembros_faltantes = []
+                for tag in miembros:
+                    try:
+                        # Intenta buscar al miembro
+                        member = discord.utils.get(guild.members, name=tag)
+                        if member:
+                            await member.add_roles(rol)
+                            print(f"   + {tag} añadido.")
+                        else:
+                            miembros_faltantes.append(tag)
+                            print(f"   ❌ Miembro {tag} no encontrado.")
+                    except Exception as e:
+                        print(f"   ❌ Error añadiendo a {tag}: {e}")
+                        miembros_faltantes.append(tag)
 
-            # 5. Reporte de estado por equipo
-            if miembros_faltantes:
-                await Interaction.send(f"⚠️ **Equipo {num}**: Creado. No se encontraron: `{', '.join(miembros_faltantes)}`")
-            else:
-                print(f"✅ Equipo {num} configurado con éxito.")
+                if miembros_faltantes:
+                    # Usamos un mensaje que se borra solo para no saturar
+                    await Interaction.channel.send(f"⚠️ **Equipo {num}**: Faltan `{', '.join(miembros_faltantes)}`", delete_after=5)
 
-            # Pausa breve para evitar que Discord nos bloquee por exceso de peticiones (Rate Limit)
-            await asyncio.sleep(1.5)
+                # Aumentamos un poco el tiempo de espera para evitar el bloqueo de Discord
+                await asyncio.sleep(2) 
+
+            except Exception as e:
+                print(f"❌ Error crítico en Equipo {num}: {e}")
 
         await Interaction.send(f"🏁 **¡Proceso terminado!** Se han configurado {len(DATOS_TORNEO)} equipos.")
 
