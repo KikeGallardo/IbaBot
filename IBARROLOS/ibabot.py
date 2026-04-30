@@ -827,6 +827,9 @@ class BotIba(commands.Cog):
             description="Comando para crear un torneo completo",
     )
     async def setup_torneo(self, Interaction: Interaction, id_categoria: str, nombre_torneo: str):
+        if not self.tiene_rol_permiso(Interaction.user.id):
+            await Interaction.response.send_message("Acceso denegado.")
+            return
         guild = Interaction.guild
         categoria = discord.utils.get(guild.categories, id=int(id_categoria))
 
@@ -904,6 +907,9 @@ class BotIba(commands.Cog):
     description="Borra exclusivamente los roles creados para un torneo específico",
     )
     async def limpiar_roles_torneo(self, interaction: discord.Interaction, nombre_torneo: str):
+        if not self.tiene_rol_permiso(Interaction.user.id):
+            await Interaction.response.send_message("Acceso denegado.")
+            return
         # 1. Defer para evitar que la aplicación "no responda" durante el borrado masivo
         await interaction.response.defer(thinking=True)
         
