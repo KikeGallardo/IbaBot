@@ -2,7 +2,7 @@ import discord
 from discord.ext import commands, tasks
 from discord import app_commands, Interaction
 from discord import PermissionOverwrite
-import google.genai as genai
+import google.generativeai as genai
 import os
 import asyncio
 import io
