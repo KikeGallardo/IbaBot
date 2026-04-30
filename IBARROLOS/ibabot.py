@@ -861,18 +861,24 @@ class BotIba(commands.Cog):
                 print(f"✅ Canal y Rol creados para Equipo {num}")
 
                 miembros_faltantes = []
+                miembros_faltantes = []
                 for tag in miembros:
                     try:
-                        # Intenta buscar al miembro
+                        # 1. Intenta buscar por Nombre de Usuario (Global)
                         member = discord.utils.get(guild.members, name=tag)
+                        
+                        # 2. Si no lo encuentra, intenta buscar por Apodo/Nombre mostrado en el servidor
+                        if not member:
+                            member = discord.utils.get(guild.members, display_name=tag)
+                        
                         if member:
                             await member.add_roles(rol)
-                            print(f"   + {tag} añadido.")
+                            print(f"   + {tag} añadido (encontrado como {member.name}).")
                         else:
                             miembros_faltantes.append(tag)
-                            print(f"   ❌ Miembro {tag} no encontrado.")
+                        
                     except Exception as e:
-                        print(f"   ❌ Error añadiendo a {tag}: {e}")
+                        print(f"   ❌ Error con {tag}: {e}")
                         miembros_faltantes.append(tag)
 
                 if miembros_faltantes:
@@ -887,6 +893,46 @@ class BotIba(commands.Cog):
 
         await Interaction.send(f"🏁 **¡Proceso terminado!** Se han configurado {len(DATOS_TORNEO)} equipos.")
 
+    @app_commands.command(
+    name="limpiar_roles_torneo",
+    description="Borra exclusivamente los roles creados para un torneo específico",
+    )
+    async def limpiar_roles_torneo(self, interaction: discord.Interaction, nombre_torneo: str):
+        # 1. Defer para evitar que la aplicación "no responda" durante el borrado masivo
+        await interaction.response.defer(thinking=True)
+        
+        guild = interaction.guild
+        roles_borrados = 0
+        errores = 0
+
+        # Definimos el sufijo que pusimos al crear los roles: " - Nombre del Torneo"
+        sufijo_objetivo = f"- {nombre_torneo}"
+
+        for role in guild.roles:
+            # Filtramos: que el nombre termine con el sufijo y que empiece con "Equipo "
+            if role.name.endswith(sufijo_objetivo) and role.name.startswith("Equipo "):
+                try:
+                    await role.delete(reason=f"Limpieza de torneo: {nombre_torneo}")
+                    roles_borrados += 1
+                    # Pequeña pausa para no saturar la API si hay muchos roles
+                    await asyncio.sleep(0.5) 
+                except discord.Forbidden:
+                    print(f"❌ Error: El bot no tiene permisos para borrar el rol {role.name}")
+                    errores += 1
+                except Exception as e:
+                    print(f"❌ Error inesperado con el rol {role.name}: {e}")
+                    errores += 1
+
+        # 2. Respuesta final
+        if roles_borrados > 0:
+            mensaje = f"✅ Se han eliminado `{roles_borrados}` roles del torneo **{nombre_torneo}**."
+            if errores > 0:
+                mensaje += f"\n⚠️ No se pudieron borrar `{errores}` roles (revisa la jerarquía del bot)."
+        else:
+            mensaje = f"❓ No se encontró ningún rol que coincida con el torneo: **{nombre_torneo}**."
+
+        await interaction.followup.send(mensaje)
+    
     @app_commands.command(
         name="cambiar_fuente_categoria",
         description="Comando para cambiar la fuente de una categoría",
