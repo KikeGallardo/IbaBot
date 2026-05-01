@@ -906,14 +906,14 @@ class BotIba(commands.Cog):
     name="limpiar_roles_torneo",
     description="Borra exclusivamente los roles creados para un torneo específico",
     )
-    async def limpiar_roles_torneo(self, interaction: discord.Interaction, nombre_torneo: str):
+    async def limpiar_roles_torneo(self, Interaction: discord.Interaction, nombre_torneo: str):
         if not self.tiene_rol_permiso(Interaction.user.id):
             await Interaction.response.send_message("Acceso denegado.")
             return
         # 1. Defer para evitar que la aplicación "no responda" durante el borrado masivo
-        await interaction.response.defer(thinking=True)
+        await Interaction.response.defer(thinking=True)
         
-        guild = interaction.guild
+        guild = Interaction.guild
         roles_borrados = 0
         errores = 0
 
@@ -941,7 +941,7 @@ class BotIba(commands.Cog):
         else:
             mensaje = f"❓ No se encontró ningún rol que coincida con el torneo: **{nombre_torneo}**."
 
-        await interaction.followup.send(mensaje)
+        await Interaction.followup.send(mensaje)
     
     @app_commands.command(
         name="cambiar_fuente_categoria",
