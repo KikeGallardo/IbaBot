@@ -834,8 +834,11 @@ class BotIba(commands.Cog):
         categoria = discord.utils.get(guild.categories, id=int(id_categoria))
 
         await Interaction.response.defer(thinking=True)
+        # Crea un hilo en el mensaje para enviar todos los faltantes
+        thread = await Interaction.channel.create_thread(name=f"Configurando torneo: {nombre_torneo}", auto_archive_duration=60)
         print(f"Buscando categoría: {id_categoria}") # Mira tu consola
         categoria = discord.utils.get(guild.categories, id=int(id_categoria))
+        contador = 0
 
         if not categoria:
             print("No se encontró la categoría")
@@ -860,8 +863,13 @@ class BotIba(commands.Cog):
                     permisos[rol_admin] = discord.PermissionOverwrite(view_channel=True, manage_channels=True)
 
                 nombre_canal = f"equipo-{num}"
+                if contador >= 50:
+                    nuevaCategoria = await guild.create_category(name=f'Equipos {nombre_torneo} {contador//50 + 1}')
+                    categoria = nuevaCategoria
+                    contador = 0
                 await guild.create_text_channel(nombre_canal, category=categoria, overwrites=permisos)
                 print(f"✅ Canal y Rol creados para Equipo {num}")
+                contador += 1
 
                 miembros_faltantes = []
             
@@ -892,7 +900,7 @@ class BotIba(commands.Cog):
 
                 if miembros_faltantes:
                     # Usamos un mensaje que se borra solo para no saturar
-                    await Interaction.channel.send(f"⚠️ **Equipo {num}**: Faltan `{', '.join(miembros_faltantes)}`", delete_after=5)
+                    await thread.channel.send(f"⚠️ **Equipo {num}**: Faltan `{', '.join(miembros_faltantes)}`")
 
                 # Aumentamos un poco el tiempo de espera para evitar el bloqueo de Discord
                 await asyncio.sleep(2) 
@@ -900,7 +908,7 @@ class BotIba(commands.Cog):
             except Exception as e:
                 print(f"❌ Error crítico en Equipo {num}: {e}")
 
-        await Interaction.send(f"🏁 **¡Proceso terminado!** Se han configurado {len(DATOS_TORNEO)} equipos.")
+        await thread.channel.send(f"🏁 **¡Proceso terminado!** Se han configurado {len(DATOS_TORNEO)} equipos.")
 
     @app_commands.command(
     name="limpiar_roles_torneo",
