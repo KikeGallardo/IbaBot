@@ -900,7 +900,7 @@ class BotIba(commands.Cog):
 
                 if miembros_faltantes:
                     # Usamos un mensaje que se borra solo para no saturar
-                    await thread.channel.send(f"⚠️ **Equipo {num}**: Faltan `{', '.join(miembros_faltantes)}`")
+                    await thread.send(f"⚠️ **Equipo {num}**: Faltan `{', '.join(miembros_faltantes)}`")
 
                 # Aumentamos un poco el tiempo de espera para evitar el bloqueo de Discord
                 await asyncio.sleep(2) 
@@ -908,7 +908,7 @@ class BotIba(commands.Cog):
             except Exception as e:
                 print(f"❌ Error crítico en Equipo {num}: {e}")
 
-        await thread.channel.send(f"🏁 **¡Proceso terminado!** Se han configurado {len(DATOS_TORNEO)} equipos.")
+        await thread.send(f"🏁 **¡Proceso terminado!** Se han configurado {len(DATOS_TORNEO)} equipos.")
 
     @app_commands.command(
     name="limpiar_roles_torneo",
